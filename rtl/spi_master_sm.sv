@@ -30,7 +30,7 @@ always @(*) begin
 end
 
 always @(clk) begin
-    if (reset) begin
+    if (rst) begin
         state <= STATE_IDLE;
     end
     else if (en) begin
