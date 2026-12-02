@@ -1,10 +1,13 @@
+`include "spi_types.sv"
+
 module spi_master_sm
-    import  spi_types::*;
+    import spi_types::*;
 (
-    input clk,
-    input rst, // active high reset
-    input en,
-    t_spi_signals signals
+    input  clk,
+    input  rst, // active high reset
+    input  en,
+    input  spi_types::t_spi_signals signals,
+    output spi_types::t_spi_regfile reg_data
 );
 
 localparam [1:0] STATE_IDLE     = 0;
@@ -29,13 +32,15 @@ always @(*) begin
     endcase
 end
 
-always @(clk) begin
-    if (reset) begin
+always @(posedge clk) begin
+    if (rst) begin
         state <= STATE_IDLE;
     end
     else if (en) begin
         state <= next_state;
     end
 end
+
+// SPI clock 
 
 endmodule
