@@ -1,52 +1,64 @@
-module spi_fifo
+module fifo
 #(
     parameter DATA_WIDTH = 16,
-    parameter FIFO_WIDTH = 4
+    parameter FIFO_DEPTH = 4 // must be a power of 2, otherwise the full flag will not work
 ) (
-    input clk_i,
-    input rst_i,
-    input en_i, // enable for clock gating
-    input data_i,
-    input frame_width_i, // 1 = 16-bit; 0 = 8-bit
-    input we_i, // write fifo enable
-    input rd_i, // read fifo enable
-    input shift_i, // when shift_i is asserted, one bit is shifted out and one bit is shifted in
-    output rx_full_o,
-    output tx_full_o,
-    output tx_empty_o,
-    output rx_empty_o
+    input  wire                     clk_i,
+    input  wire                     rst_i,
+    input  wire                     en_i, // enable for clock gating
+    input  wire                     read_i,
+    input  wire                     write_i,
+    input  wire [DATA_WIDTH-1:0]    data_i,
+    output wire                     data_o,
+    output wire                     full_o,
+    output wire                     empty_o
 );
-    reg [DATA_WIDTH-1:0]            rx_fifo_r [FIFO_WIDTH-1:0];
-    reg [DATA_WIDTH-1:0]            tx_fifo_r  [FIFO_WIDTH-1:0];
-    reg [$clog2(FIFO_WIDTH)-1:0]    tx_fifo_ptr_r;
+    reg [DATA_WIDTH-1:0]            fifo_r [FIFO_DEPTH-1:0];
+    reg [$clog2(FIFO_DEPTH)-1:0]    read_ptr_r; // register to hold value that should be outputted next
+    reg [$clog2(FIFO_DEPTH)-1:0]    write_ptr_r; // register to hold value that should be written next
     
-    reg [DATA_WIDTH-1:0]            shift_r;
-    reg [$clog2(DATA_WIDTH)-1:0]    shift_ptr_r;
+    // realize: this will only work for powers of 2 since this assumes the
+    // signal will wrap around to 0 if write_ptr_r is pointing to the last
+    // entry in the circular fifo
+    assign full_o = ((write_ptr_r + 1) == read_ptr_r);
+    assign empty_o = (read_ptr_r == write_ptr_r);
 
-    wire tx_fifo_write_not_empty = en_i && we_i && !rx_full_o;
-    
-    // FIFO write logic
-    integer i;
+    // read pointer control
     always @(posedge clk_i) begin
         if (rst_i) begin
-            tx_fifo_r <= 0;
+            read_ptr_r <= 0;
         end
-        else if (tx_fifo_write_not_empty) begin
-            tx_fifo_r[0] <= data_i;
-            for (i = 1; i < $clog2(DATA_WIDTH); i = i + 1) begin // unrollable loop
-                tx_fifo_r[i]   <= tx_fifo_r[i-1]; // send data to next fifo
-            end
-        end
-    end
-
-    // logic to keep track of whether FIFO is full
-
-    // FIFO read logic
-    always @(posedge clk_i) begin
-        // keep shifting bits out as long as rd_en is high
-        if (w_en_i && !empty_o) begin
+        else if (en_i && read_i && !empty_o) begin
             read_ptr_r <= read_ptr_r + 1;
         end
     end
+    
+    // write pointer control
+    always @(posedge clk_i) begin
+        if (rst_i) begin
+            write_ptr_r <= 0;
+        end
+        else if (en_i && read_i && !full_o) begin
+            write_ptr_r <= write_ptr_r + 1;
+        end
+    end
+    
+    // FIFO write
+    integer i;
+    always @(posedge clk_i) begin
+        if (rst_i) begin
+            for (i = 0; i < $clog2(FIFO_DEPTH); i = i + 1) begin
+                fifo_r[i] <= 0;
+            end
+        end
+        else if (en_i && write_i && !full_o) begin
+            fifo_r[write_ptr_r] <= data_i;
+        end
+    end
+    
+    
+    // FIFO read
+    assign data_o = fifo_r[write_ptr_r];
+
 
 endmodule
