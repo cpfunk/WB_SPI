@@ -216,6 +216,25 @@ module spi_master_sm
         endcase
     end
 
+    always @(*) begin
+        case (reg_data_i.ctrl.mode)
+            2'd1, 2'd2: begin
+                // For mode 1 or 2:
+                //  * shift on rising
+                //  * sample on falling
+                shift_data_edge  = sclk_posedge;
+                sample_data_edge = sclk_negedge;
+            end
+            default: begin // 2'd0, 2'd3:
+                // For mode 0 or 3:
+                //  * shift on falling
+                //  * sample on rising
+                shift_data_edge  = sclk_negedge;
+                sample_data_edge = sclk_posedge;
+            end
+        endcase
+    end
+
     //====================
     // MAIN STATE MACHINE
     //====================
@@ -256,10 +275,11 @@ module spi_master_sm
     // if cpha = 1: shit bits on the first spi_tick
     always @(posedge clk_i) begin
         if (rst_i) begin
-            
+            sclk_o <= '0;
         end
         else begin
-            
+            if ()
+            sclk_o
         end
     end
 
