@@ -27,7 +27,7 @@ package spi_types;
     typedef struct packed {
         logic [25:0]    reserved;   // buffer to enforce 32-bit register width
         logic           frame_size; // select between 8 (0) or 16-bit (1) transmission frame size
-        logic           order;      // set 0 for MSB out first; set 0 for LSB out first
+        logic           order;      // set 0 for MSB out first; set 1 for LSB out first
         logic           cs_out;     // when in cs manual mode, set this bit high to pull cs low
         logic           cs_manual;  // select whether cs gets pulled low automatically
         logic [1:0]     mode;       // stores SPI mode
@@ -94,17 +94,5 @@ package spi_types;
         mis_r_t      mis;
         ic_r_t       ic;
         gclk_r_t     gclk;
-    } t_spi_regfile;
-
-//========================
-// SPI signals
-//========================
-
-    typedef struct packed {
-        logic sclk;
-        logic cs;
-        logic mosi;
-        logic miso;
-    } t_spi_signals;
-
+    } t_spi_csr_data; // control status register data
 endpackage

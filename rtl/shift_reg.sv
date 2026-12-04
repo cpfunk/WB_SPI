@@ -1,31 +1,31 @@
 // Note: This module reads bits in to its input as it shifts them out of its output
 // thus it acts as both a rx and tx shift register
 
-module spi_shift_reg
+module shift_reg
 #(
-    parameter DATA_WIDTH = 32
+    parameter DATA_WIDTH = 16 // Note: this should not be changed from 16-bits
 ) (
     input  wire                     clk_i,
     input  wire                     rst_i,
     input  wire                     en_i,               // enable for clock gating
-    input  wire [DATA_WIDTH-1:0]    data_i,             // 32-bit data input
-    input  wire                     write_i,        
+    input  wire [DATA_WIDTH-1:0]    data_i,             // 16-bit data input
+    input  wire                     load_i,        
     input  wire                     read_i,             // you need to assert the read signal when reading, otherwise the rx_empty_o signal will not deassert
-    input  wire                     shift_width_sel_i,  // 1 --> 16-bit; 0 --> 8-bit (default to 8-bit)
-    input  wire                     lsb_i,              // assert to start transmitting least significat bit first
+    input  wire                     frame_size_sel_i,   // 1 --> 16-bit; 0 --> 8-bit (default to 8-bit)
+    input  wire                     order_i,            // assert to start transmitting least significat bit first
     input  wire                     shift_i,            // when shift_i is asserted, one bit is shifted out and one bit is shifted in
     output logic                    busy_o,             // indicates that bits are currently being shifted in/out
     output logic                    tx_full_o,
     output logic                    tx_empty_o,
     output logic                    rx_full_o,
     output logic                    rx_empty_o,
-    output wire [DATA_WIDTH-1:0]    data_o,             // 32-bit data output
+    output wire [DATA_WIDTH-1:0]    data_o,             // 16-bit data output
     
     // rx and tx pins -> note: the rx pin is unbuffered -> should be buffered to provide reliable transmission
     input wire                      rx_i,
     output wire                     tx_o
     );
-    localparam SHIFT_REG_WIDTH = 16;
+    localparam MAX_FRAME_SIZE = 16;
     
     // shift register states
     localparam [3:0] STATE_START    = 4'd0;
@@ -37,11 +37,10 @@ module spi_shift_reg
     localparam SHIFT_MSB_FIRST = 1'b0;
     localparam SHIFT_LSB_FIRST = 1'b1;
 
-    reg   [SHIFT_REG_WIDTH-1:0]         shift_r; // 16-bit shift register
-    reg   [$clog2(SHIFT_REG_WIDTH)-1:0] shift_ptr_r; // write pointer
+    reg   [MAX_FRAME_SIZE-1:0]         shift_r; // 16-bit shift register
+    reg   [$clog2(MAX_FRAME_SIZE)-1:0] shift_ptr_r; // write pointer
 
-    wire [$clog2(SHIFT_REG_WIDTH)-1:0] frame_width = (shift_width_sel_i) ? 4'd15 : 4'd7;
-
+    wire [$clog2(MAX_FRAME_SIZE)-1:0] frame_size = (frame_size_sel_i) ? 4'd15 : 4'd7;
 
     // reg to store current state
     reg [3:0]   state_r;
@@ -49,21 +48,21 @@ module spi_shift_reg
     logic [3:0] next_state;
 
     // this mux is used to select between 16-bit and 8-bit dataframes
-    logic [$clog2(SHIFT_REG_WIDTH)-1:0] write_ptr_end;
+    logic [$clog2(MAX_FRAME_SIZE)-1:0] write_ptr_end;
     
     // start at 0 only when shifting least significant bits out first
-    logic [$clog2(SHIFT_REG_WIDTH)-1:0] shift_ptr_start_val;
+    logic [$clog2(MAX_FRAME_SIZE)-1:0] shift_ptr_start_val;
 
     // logic for choosing between lsb and msb ordering
     always @(*) begin
-        case(lsb_i)
+        case(order_i)
             SHIFT_MSB_FIRST: begin
-                shift_ptr_start_val   = frame_width;
+                shift_ptr_start_val   = frame_size;
                 write_ptr_end       = 4'd0;
             end
             default: begin // SHIFT_LSB_FIRST
                 shift_ptr_start_val   = 0;
-                write_ptr_end       = frame_width;
+                write_ptr_end       = frame_size;
             end
         endcase
     end
@@ -74,9 +73,9 @@ module spi_shift_reg
             shift_r     <= 0;
         end
         else if (en_i) begin
-            if (write_i && tx_empty_o && rx_empty_o) begin // only allow writes to shift reg after all data has been evacuated 
+            if (load_i && tx_empty_o && rx_empty_o) begin // only allow writes to shift reg after all data has been evacuated 
                 // 
-                shift_r <= (shift_width_sel_i) ? data_i[SHIFT_REG_WIDTH-1:0] : {8'd0, data_i[(SHIFT_REG_WIDTH/2)-1:0]};
+                shift_r <= (frame_size_sel_i) ? data_i[MAX_FRAME_SIZE-1:0] : {8'd0, data_i[(MAX_FRAME_SIZE/2)-1:0]};
             end
             else begin // input bits to RX shift reg
                 case (state_r)
@@ -91,8 +90,8 @@ module spi_shift_reg
         end
     end
 
-    // shift register unloading (32-bit output)
-    assign data_o = (shift_width_sel_i) ? {16'b0, shift_r} : {24'b0, shift_r[(SHIFT_REG_WIDTH/2)-1:0]};
+    // shift register unloading (16-bit output)
+    assign data_o = (frame_size_sel_i) ? shift_r : {8'b0, shift_r[(MAX_FRAME_SIZE/2)-1:0]};
 
     wire last_shift_pulse = (shift_ptr_r == write_ptr_end) && shift_i;
 
@@ -141,7 +140,7 @@ module spi_shift_reg
                 rx_empty_o  = 1;
                 busy_o      = 0;
 
-                if (write_i) begin
+                if (load_i) begin
                     next_state = STATE_TX_FULL;
                 end
             end
@@ -161,13 +160,13 @@ module spi_shift_reg
     // shift pointer logic
     always @(posedge clk_i) begin
         if (rst_i) begin
-            shift_ptr_r <= 4'd8;
+            shift_ptr_r <= 4'd7;
         end
         else if (en_i) begin
             case (state_r)
                 STATE_TX_FULL, STATE_SHIFTING: begin
                     if (shift_i) begin
-                        shift_ptr_r <= (lsb_i) ? shift_ptr_r + 1 : shift_ptr_r - 1;
+                        shift_ptr_r <= (order_i) ? shift_ptr_r + 1 : shift_ptr_r - 1;
                     end                    
                 end
                 default: begin
