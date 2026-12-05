@@ -17,7 +17,7 @@ module spi_master_sm
     input  spi_types::t_spi_csr_data    csr_data_i,
     output spi_types::t_spi_csr_data    csr_data_o,
     output reg                          sclk_o,
-    output reg                          cs_o,
+    output logic                          cs_o,
     output reg                          mosi_o,
     input  wire                         miso_i
 );
@@ -27,9 +27,7 @@ module spi_master_sm
     localparam MAX_FRAME_SIZE = 16;
     localparam NUM_FIFOS = 4; // must be a power fo two to work correctly
 
-    localparam [1:0] STATE_IDLE     = 0;
-    localparam [1:0] STATE_START    = 1;
-    localparam [1:0] STATE_TRANSMIT = 2;
+ 
 
     //====================
     // SIGNAL ASSIGNMENTS
@@ -40,7 +38,6 @@ module spi_master_sm
     ////////////////////////////////////*/
     
     // shift register signals
-    wire shift;
     wire shift_reg_busy;
     wire shift_reg_tx_empty;
     wire shift_reg_tx_full;
@@ -48,6 +45,7 @@ module spi_master_sm
     wire shift_reg_rx_full;
     reg rx_buffer_r; // buffer for MISO pin
     
+
 
     // rx_fifo signals
     wire rx_fifo_empty;
@@ -93,9 +91,24 @@ module spi_master_sm
     spi signals and signal assignments
     ////////////////////////////////*/
     wire transmitting           = !cs_o;
-    wire transmission_finished  = shift_reg_rx_full;
+    logic transmission_finished ;
     
 
+      /*////////////////////////////////////
+    STATE MACHINE FOR CS AND SCLK SIGNAL
+    ////////////////////////////////////*/
+    logic [1:0] current_state = 2'b00;
+    logic [1:0] next_state = 2'b00;
+    localparam [1:0] STATE_IDLE     = 0;
+    localparam [1:0] STATE_START    = 1;
+    localparam [1:0] STATE_TOGGLE = 2;
+    wire cpol = csr_data_i.ctrl.mode[1];
+    wire cpha = csr_data_i.ctrl.mode[0];
+    wire transmitting_old = 1'b0;
+    wire transmitting_pulse = 1'b0;
+    wire shift_read_pulse = 1'b0;
+    wire shift_write_pulse = 1'b0;
+    
     //==========================
     // FIFO AND SHIFT REGISTERS
     //==========================
@@ -147,7 +160,8 @@ module spi_master_sm
         .read_i(read_shift_reg),
         .frame_size_sel_i(csr_data_i.ctrl.frame_size),
         .order_i(csr_data_i.ctrl.order),
-        .shift_i(shift),
+        .shift_out_i(shift_read_pulse),
+        .shift_in_i(shift_write_pulse),
         .busy_o(shift_reg_busy),
         .tx_full_o(shift_reg_tx_full),
         .tx_empty_o(shift_reg_tx_empty),
@@ -174,8 +188,8 @@ module spi_master_sm
 
     reg [15:0] sclk_counter;
 
-    wire spi_tick = transmitting && (sclk_counter == 0);
-    wire restart_sclk_counter = (sclk_counter == reg_data_i.prescale.prescale);
+    wire spi_tick = transmitting && (sclk_counter == reg_data_i.prescale.prescale);
+    wire restart_sclk_counter = spi_tick;
 
     always @(posedge clk_i) begin
         if (rst_i) begin
@@ -216,46 +230,15 @@ module spi_master_sm
         endcase
     end
 
-    always @(*) begin
-        case (reg_data_i.ctrl.mode)
-            2'd1, 2'd2: begin
-                // For mode 1 or 2:
-                //  * shift on rising
-                //  * sample on falling
-                shift_data_edge  = sclk_posedge;
-                sample_data_edge = sclk_negedge;
-            end
-            default: begin // 2'd0, 2'd3:
-                // For mode 0 or 3:
-                //  * shift on falling
-                //  * sample on rising
-                shift_data_edge  = sclk_negedge;
-                sample_data_edge = sclk_posedge;
-            end
-        endcase
-    end
+ 
 
-    //====================
-    // MAIN STATE MACHINE
-    //====================
 
     // transmitting is asserted when a data byte is written to the fifo.
     // the SPI controller continues transmitting unitil the fifo is empty
-
-    always @(posedge clk_i) begin
-        if (rst_i) begin
-            cs_o <= '0;
-        end
-        else if (en_i) begin
-            if (write_i && !rx_fifo_full) begin
-                cs_o <= '1;
-            end
-            else if (transmission_finished) begin
-                cs_o <= '0;
-            end
-        end
-    end
-
+ 
+     //====================
+    // EDGE DETECTION
+    //====================
     always @(posedge clk_i) begin
         if (rst_i) begin
             sclk_o      <= '0;
@@ -264,23 +247,70 @@ module spi_master_sm
         else begin
             if (spi_tick) begin
                 sclk_o      <= '0;
-                sclk_old    <= '0;
+                sclk_old    <= sclk_o;
             end
         end
-        
     end
 
-    // logic for shifting out the bits in the fsm
-    // if cpha = 0: shit bits on the first spi_tick
-    // if cpha = 1: shit bits on the first spi_tick
-    always @(posedge clk_i) begin
-        if (rst_i) begin
-            sclk_o <= '0;
+    //====================
+    // STATE MACHINE FOR CS AND SCLK
+    //====================
+
+    always @(*)
+    begin  
+        next_state = current_state;
+        
+        case(current_state)
+            STATE_IDLE: 
+                begin
+                    if (!shift_reg_tx_empty) next_state = STATE_START;
+                    sclk_o = cpol;
+                    cs_o = 1'b1;
+                    restart_sclk_counter = 1'b1;
+                    transmission_finished = 1'b1;
+                end
+            STATE_START:
+                begin
+                    if (spi_tick) begin
+                        if (shift_reg_rx_full) next_state = STATE_IDLE;
+                        else next_state = STATE_TOGGLE;
+                    end
+                    sclk_o = cpol;
+                    cs_o = 1'b0;
+                    restart_sclk_counter = 1'b0;
+                    transmission_finished = 1'b0;
+                end
+            STATE_TOGGLE :
+                begin
+                    if (spi_tick) next_state = STATE_START;
+                    sclk_o = cpol;
+                    cs_o = 1'b0;
+                    restart_sclk_counter = 1'b0;
+                    transmission_finished = 1'b0;
+                end
+        endcase
+    end
+
+    always_ff @(posedge clk_i) begin
+    if (rst_i)
+        current_state <= STATE_IDLE;
+    else if (en_i)
+        current_state <= next_state;
+    end
+
+    always@(posedge clk_i) begin 
+        if (rst_i) begin 
+            transmitting_old <= transmitting;
         end
-        else begin
-            if ()
-            sclk_o
+        else if (en_i) begin
+            transmitting_old <= transmitting;
         end
     end
+    assign transmitting_pulse = transmitting && !transmitting_old;
+
+    assign shift_read_pulse = sample_data_edge ;
+    
+    assign shift_write_pulse = !cpha && transmitting_pulse ;
+
 
 endmodule

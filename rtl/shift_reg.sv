@@ -13,7 +13,8 @@ module shift_reg
     input  wire                     read_i,             // you need to assert the read signal when reading, otherwise the rx_empty_o signal will not deassert
     input  wire                     frame_size_sel_i,   // 1 --> 16-bit; 0 --> 8-bit (default to 8-bit)
     input  wire                     order_i,            // assert to start transmitting least significat bit first
-    input  wire                     shift_i,            // when shift_i is asserted, one bit is shifted out and one bit is shifted in
+    input  wire                     shift_out_i,        // when shift_i is asserted, one bit is shifted out
+    input  wire                     shift_in_i,         // when shift_i is asserted, one bit is shifted in
     output logic                    busy_o,             // indicates that bits are currently being shifted in/out
     output logic                    tx_full_o,
     output logic                    tx_empty_o,
@@ -61,7 +62,7 @@ module shift_reg
                 write_ptr_end       = 4'd0;
             end
             default: begin // SHIFT_LSB_FIRST
-                shift_ptr_start_val   = 0;
+                shift_ptr_start_val = 0;
                 write_ptr_end       = frame_size;
             end
         endcase
@@ -81,7 +82,7 @@ module shift_reg
                 case (state_r)
                     // only allow data to be written to shift reg during shifting
                     STATE_TX_FULL, STATE_SHIFTING: begin
-                        if (shift_i) begin
+                        if (shift_in_i) begin
                             shift_r[shift_ptr_r]    <= rx_i;
                         end
                     end
@@ -93,7 +94,7 @@ module shift_reg
     // shift register unloading (16-bit output)
     assign data_o = (frame_size_sel_i) ? shift_r : {8'b0, shift_r[(MAX_FRAME_SIZE/2)-1:0]};
 
-    wire last_shift_pulse = (shift_ptr_r == write_ptr_end) && shift_i;
+    wire last_shift_pulse = (shift_ptr_r == write_ptr_end) && shift_in_i;
 
     // next state combinatorical logic
     always @(*) begin
@@ -107,7 +108,7 @@ module shift_reg
                 rx_empty_o  = 0;
                 busy_o      = 0;
 
-                if (shift_i) begin
+                if (shift_out_i) begin
                     next_state = STATE_SHIFTING;
                 end
             end
@@ -165,7 +166,7 @@ module shift_reg
         else if (en_i) begin
             case (state_r)
                 STATE_TX_FULL, STATE_SHIFTING: begin
-                    if (shift_i) begin
+                    if (shift_out_i) begin
                         shift_ptr_r <= (order_i) ? shift_ptr_r + 1 : shift_ptr_r - 1;
                     end                    
                 end
