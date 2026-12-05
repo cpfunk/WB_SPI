@@ -172,7 +172,7 @@ module shift_reg
                 end
                 default: begin
                     shift_ptr_r <= shift_ptr_start_val;
-                end 
+                end
             endcase        
         end
     end

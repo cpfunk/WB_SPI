@@ -79,6 +79,41 @@
 // Generates an unsigned 16-bit random value (0x0000 to 0xFFFF)
 `define RAND16 (16'($urandom()))
 
+`define MAX_CYCLES 16'hFFFF
+
+`define MAX_FRAME_SIZE 16
+
+// Macro for waiting for positive edge. Makes sure that the unit test doesn't get stuck in an infinite loop.
+// Note: fork spawns many threads,
+// join_any means that the fork will end if any one ends 
+`define WAIT_POSEDGE_TIMEOUT(SIG, CLK) \
+  begin \
+    fork \
+      begin \
+        @(posedge (SIG)); \
+      end \
+      begin \
+        repeat (`MAX_CYCLES) @(posedge (CLK)); \
+        `FAIL_IF_LOG(1, $sformatf("Timed out after %0d cycles waiting for posedge of %s", (`MAX_CYCLES), `"SIG`")) \
+      end \
+    join_any \
+    disable fork; \
+  end
+
+`define WAIT_NEGEDGE_TIMEOUT(SIG, CLK) \
+  begin \
+    fork \
+      begin \
+        @(negedge (SIG)); \
+      end \
+      begin \
+        repeat (`MAX_CYCLES) @(negedge (CLK)); \
+        `FAIL_IF_LOG(1, $sformatf("Timed out after %0d cycles waiting for posedge of %s", (`MAX_CYCLES), `"SIG`")) \
+      end \
+    join_any \
+    disable fork; \
+  end
+
 `include "../svunit/svunit_base/svunit_defines.svh"
 `include "../../../rtl/wb_spi.v"
                                             
@@ -199,8 +234,7 @@ module wb_spi_unit_test;
 
     task wb_read(
         input       [31:0]  adr_i,
-        output reg  [31:0]  dat_o,
-        input               silent
+        output reg  [31:0]  dat_o
     );
         integer i;
     begin
@@ -210,20 +244,11 @@ module wb_spi_unit_test;
         wb_cyc_i    = 1;
         wb_stb_i    = 1;
         wb_we_i     = 0;
-        #(CLK_PERIOD);
-        for (i = 0; i < 10001 && wb_ack_o != 1; i = i + 1) begin
 
-            // wait for ack bit
-            #(CLK_PERIOD*0.25)
+        // wait for ack signal
+        `WAIT_POSEDGE_TIMEOUT(wb_ack_o, wb_clk_i);
 
-            if (i == 10000) begin
-                `ERROR("wb_read timed out! Failed to recieve ack!");
-                `FAIL_IF(1);
-            end
-        end
-        if (silent == 0) begin
-            `INFO($sformatf("wb_ack_o signal asserted (wb_ack_o == %d).", wb_ack_o));
-        end
+        `INFO($sformatf("wb_ack_o signal asserted (wb_ack_o == %d).", wb_ack_o));
 
         // read data
         dat_o = wb_dat_o;
@@ -257,58 +282,122 @@ module wb_spi_unit_test;
     // SPI tasks
     //===================================
 
-    wire [1:0]  mode        = dut.csr.mode;
-    wire        frame_size_select = dut.csr.frame_size;
-    parameter frame_size = (frame_size_select) ? 16 : 8;
+    reg [1:0]  mode                = dut.csr.mode;
+    reg        frame_size_select   = dut.csr.frame_size;
+    reg        order               = dut.csr.order;
+    wire [4:0]  frame_size         = (frame_size_select) ? 4'd16 : 4'd8;
 
-    task init_spi();
+    task spi_enable_clk();
         wb_write(`SPI_GCLK_R, `SPI_GCLK_ENABLE, 1); // enable clock to SPI module
-    endtask 
+    endtask
 
-    task spi_slave(input [15:0] send_data_i);
-        reg [15:0] recieved_data
+    task spi_slave(input [15:0] data_i, output reg [15:0] data_o);
+        reg         start;
+        reg         done;
+        reg [3:0]   i;
+        begin
+            done = 0;
+            start = 1;
+            i = (order) ? 0 : frame_size-1;
+            
+            // wait until cs is pulled low
+            `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
+            
+            while (!done) begin
+                case (mode)
+                    0: begin // sample on sclk rising
+                        if (!start) begin
+                            `WAIT_NEGEDGE_TIMEOUT(sclk_o, wb_clk_i);
+                        end
+
+                        miso_i = data_i[i];
+
+                        `WAIT_POSEDGE_TIMEOUT(sclk_o, wb_clk_i);
+                        data_o[i] = mosi_o;
+                    end
+                    1: begin // sample on sclk falling
+                        `WAIT_POSEDGE_TIMEOUT(sclk_o, wb_clk_i);
+                        miso_i = data_i[i];
+
+                        `WAIT_NEGEDGE_TIMEOUT(sclk_o, wb_clk_i);
+                        data_o[i] = mosi_o;
+                    end
+                    2: begin // sample on sclk falling
+                        `WAIT_POSEDGE_TIMEOUT(sclk_o, wb_clk_i);
+                        miso_i = data_i[i];
+
+                        `WAIT_NEGEDGE_TIMEOUT(sclk_o, wb_clk_i);
+                        data_o[i] = mosi_o;
+                    end
+                    default: begin // sample on sclk rising
+                        if (!start) begin
+                            `WAIT_NEGEDGE_TIMEOUT(sclk_o, wb_clk_i);
+                        end
+
+                        miso_i = send_data_i[i];
+
+                        `WAIT_POSEDGE_TIMEOUT(sclk_o, wb_clk_i);
+                        data_o[i] = mosi_o;
+                    end
+                endcase
+
+                start = 0; // deassert start after first byte is sent
+
+                if ((order && (i != `MAX_FRAME_SIZE)) || (!order && (i != 0))) begin
+                    i = (order) ? i + 1 : i - 1;
+                end
+                else begin
+                    done = 1;
+                end
+            end
+
+            // wait until cs is pulled high
+            `WAIT_POSEDGE_TIMEOUT(cs_o, wb_clk_i);
+        end
+    endtask
+
+    task automatic spi_set_mode(input [1:0] mode_i);
+    reg [31:0] ctrl_r_data;
+    reg [31:0] slected_mode;
     begin
         
-        if (sda_o == 0 & scl_o == 1) begin
-            `INFO("SPI transmission frame start detected.");
-        end
-        else begin
-            `ERROR("No valid SPI transmission frame start detected.");
-            `FAIL_IF(1);
-        end
-        @(negedge cs_o) begin
-            case (mode)
-            1: begin
-                @(posedge sclk_o)
-            end
-            2: begin
-                @(posedge sclk_o)
-            end
-            3: begin
-                @(negedge sclk_o)
-            end
-            default: begin // 0
-                @(negedge sclk_o)
-            end
+        case (mode_i)
+            0: slected_mode = `SPI_CTRL_MODE_0;
+            1: slected_mode = `SPI_CTRL_MODE_1;
+            2: slected_mode = `SPI_CTRL_MODE_2;
+            3: slected_mode = `SPI_CTRL_MODE_3;
         endcase
-        end
-
-        // get slave address
-        for(int i = 8; 0 < ; i--) begin
-            // wait for next posedge of
-            @(posedge scl_o);
-                frame_size
-
-            // get bit
-            slave_addr[i] = sda_o;
-        end
-
+    
+        wb_read(`SPI_CTRL_R, ctrl_r_data);
+        ctrl_r_data |= slected_mode;
+        wb_write(`SPI_CTRL_R, ctrl_r_data);
     end
     endtask
 
-    task ();
+    task automatic spi_set_frame_size(input [4:0] frame_size_i);
+    reg [31:0] ctrl_r_data;
+    begin
+        wb_read(`SPI_CTRL_R, ctrl_r_data);
+
+        case (frame_size_i)
+            8: begin
+                ctrl_r_data &= ~(`SPI_CTRL_FRAME_16);
+            end
+            16: begin
+                ctrl_r_data |= `SPI_CTRL_FRAME_16;
+            end
+        endcase
+
+        wb_write(`SPI_CTRL_R, ctrl_r_data);
+    end
+    endtask
+
+    task automatic spi_read_slave_message(output reg [31:0] data_o);
+        
+        wb_read(`SPI_DATA_R,);
         
     endtask
+ 
     //===================================
     // Test tasks
     //===================================
@@ -316,19 +405,9 @@ module wb_spi_unit_test;
     task config_test();
     begin
         reset();
-        init_spi();
-    end
-    endtask
-
-    task automatic set_test_mode(input [6:0] slave_addr, input [7:0] sent_byte);
-    logic [7:0] recieved_addr;
-    logic [7:0] recieved_byte;
-    begin
-        config_test();
-        write_to_slave_i2c(sent_byte);
-        read_written_to_slave_i2c(recieved_addr, recieved_byte);
-        `FAIL_UNLESS_EQUAL(slave_addr, recieved_addr);
-        `FAIL_UNLESS_EQUAL(sent_byte, recieved_byte);
+        spi_enable_clk();
+        spi_set_frame_size(8);
+        spi_set_mode(0);
     end
     endtask
 

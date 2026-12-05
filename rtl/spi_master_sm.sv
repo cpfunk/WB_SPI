@@ -278,8 +278,9 @@ module spi_master_sm
             sclk_o <= '0;
         end
         else begin
-            if ()
+            if () begin
                 sclk_o
+            end
         end
     end
 
