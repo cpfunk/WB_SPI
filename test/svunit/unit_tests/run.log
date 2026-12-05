@@ -1,0 +1,13 @@
+# ** Note: (vsim-220) '/usr/local/mentor/questasim/linux_x86_64/../questa.ini' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -sv_seed random -c -lib work -do "run -all; quit" -l run.log testrunner 
+# Start time: 17:59:10 on Dec 04,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Error: /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv(112): Module 'wb_spi' is not defined.
+#  For instance 'dut' at path 'testrunner.__ts.wb_spi_ut'
+# Optimization failed
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=1, Warnings=2.
+# Error loading design
+# vsim: End time: 17:59:10 on Dec 04,2026, Elapsed time: 0:00:00
+# Errors: 1, Warnings: 2

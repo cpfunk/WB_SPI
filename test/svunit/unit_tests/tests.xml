@@ -1,0 +1,6 @@
+<testsuites>
+  <testsuite name="__ts">
+    <testcase classname="adder_32b_ut" name="assert_overflow">
+    </testcase>
+  </testsuite>
+</testsuites>

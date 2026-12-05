@@ -174,8 +174,8 @@ module spi_master_sm
 
     reg [15:0] sclk_counter;
 
-    wire spi_tick = transmitting && (sclk_counter == 0);
     wire restart_sclk_counter = (sclk_counter == reg_data_i.prescale.prescale);
+    wire spi_tick = restart_sclk_counter;
 
     always @(posedge clk_i) begin
         if (rst_i) begin
@@ -279,7 +279,7 @@ module spi_master_sm
         end
         else begin
             if ()
-            sclk_o
+                sclk_o
         end
     end
 
