@@ -282,9 +282,9 @@ module wb_spi_unit_test;
     // SPI tasks
     //===================================
 
-    reg [1:0]  mode                = dut.csr.mode;
-    reg        frame_size_select   = dut.csr.frame_size;
-    reg        order               = dut.csr.order;
+    reg  [1:0]  mode;
+    reg         frame_size_select;
+    reg         order               = dut.csr.order;
     wire [4:0]  frame_size         = (frame_size_select) ? 4'd16 : 4'd8;
 
     task spi_enable_clk();
@@ -295,10 +295,13 @@ module wb_spi_unit_test;
         reg         start;
         reg         done;
         reg [3:0]   i;
+        reg [32:0]  bit_mask;
         begin
+            data_o = 0;
             done = 0;
             start = 1;
             i = (order) ? 0 : frame_size-1;
+            bit_mask = (frame_size_sel_i) ? 32'h0000FFFF : 32'h000000FF;
             
             // wait until cs is pulled low
             `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
@@ -353,6 +356,8 @@ module wb_spi_unit_test;
 
             // wait until cs is pulled high
             `WAIT_POSEDGE_TIMEOUT(cs_o, wb_clk_i);
+
+            data_o &= bit_mask;
         end
     endtask
 
@@ -367,10 +372,11 @@ module wb_spi_unit_test;
             2: slected_mode = `SPI_CTRL_MODE_2;
             3: slected_mode = `SPI_CTRL_MODE_3;
         endcase
-    
+        
         wb_read(`SPI_CTRL_R, ctrl_r_data);
         ctrl_r_data |= slected_mode;
         wb_write(`SPI_CTRL_R, ctrl_r_data);
+        mode = mode_i;
     end
     endtask
 
@@ -382,9 +388,11 @@ module wb_spi_unit_test;
         case (frame_size_i)
             8: begin
                 ctrl_r_data &= ~(`SPI_CTRL_FRAME_16);
+                frame_size_select = 0;
             end
             16: begin
                 ctrl_r_data |= `SPI_CTRL_FRAME_16;
+                frame_size_select = 1;
             end
         endcase
 
@@ -392,11 +400,53 @@ module wb_spi_unit_test;
     end
     endtask
 
-    task automatic spi_read_slave_message(output reg [31:0] data_o);
+    task automatic spi_send_to_target(input [31:0] data_i);
+    logic [31:0]    status_r_data;
+    logic           busy;
+    begin
+        status_r_data = 0;
+        busy = 1;
+
+        // make sure the target isn't busy before transmitting
+        for (int i = 0; i < `MAX_CYCLES; i++) begin
+            wb_read(`SPI_STATUS_R, status_r_data);
+            
+            if (status_r_data && `SPI_STATUS_TX_FULL == 0) break;
+        end
+
+        wb_write(`SPI_DATA_R, data_i);
+    end    
+    endtask //automatic
+
+    task automatic spi_read_target_msg(output reg [31:0] data_o);
         
-        wb_read(`SPI_DATA_R,);
+        for (int i = 0; i < `MAX_CYCLES; i++) begin
+            wb_read(`SPI_STATUS_R, status_r_data);
+            
+            if (status_r_data && `SPI_STATUS_RX_EMPTY != 1) break;
+        end
+        
+        wb_read(`SPI_DATA_R, data_o);
         
     endtask
+
+    task automatic spi_transmit(input [31:0] master_data, input [31:0] slave_data);
+    reg [31:0] mosi_data;
+    reg [31:0] miso_data;
+    begin
+        spi_send_to_target(master_data);
+        spi_slave(slave_data, mosi_data);
+        spi_read_target_msg(miso_data);
+
+        // compare the data and see if the recieved data is the same as the sent data
+
+        // make sure rx works
+        `FAIL_UNLESS_EQUAL(master_data, mosi_data);
+        
+        // make sure tx works
+        `FAIL_UNLESS_EQUAL(slave_data,  miso_data);
+    end
+    endtask //automatic
  
     //===================================
     // Test tasks
@@ -420,14 +470,15 @@ module wb_spi_unit_test;
         spi_set_frame_size(8);
 
         for (int i = 0; i < NUM_TESTS; i++) begin
-            spi_sent(.master_data(`RAND16), .slave_data(`RAND16));
+            spi_transmit(.master_data(`RAND16), .slave_data(`RAND16));
+            spi_read_slave_message()
         end
 
         // test 16-bit mode
         spi_set_frame_size(16);
 
         for (int i = 0; i < NUM_TESTS; i++) begin
-            spi_sent(.master_data(`RAND16), .slave_data(`RAND16));
+            spi_transmit(.master_data(`RAND16), .slave_data(`RAND16));
         end
     endtask
 
