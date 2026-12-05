@@ -1,6 +1,8 @@
 // Note: This module reads bits in to its input as it shifts them out of its output
 // thus it acts as both a rx and tx shift register
 
+// FIXME: Currently tx_empty_o and tx_full_o assert at the exact same time.
+
 module shift_reg
 #(
     parameter DATA_WIDTH = 16 // Note: this should not be changed from 16-bits
@@ -25,7 +27,7 @@ module shift_reg
     // rx and tx pins -> note: the rx pin is unbuffered -> should be buffered to provide reliable transmission
     input wire                      rx_i,
     output wire                     tx_o
-    );
+);
     localparam MAX_FRAME_SIZE = 16;
     
     // shift register states

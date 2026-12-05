@@ -15,8 +15,7 @@ package spi_types;
 // =========================================================================
 
     typedef struct packed {
-        logic [25:0]    reserved;
-        logic           buffer;
+        logic [26:0]    reserved;
         logic           rx_full;
         logic           rx_empty;
         logic           tx_full;
