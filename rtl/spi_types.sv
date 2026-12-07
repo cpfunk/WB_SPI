@@ -46,10 +46,10 @@ package spi_types;
 
     // interrupt enable register, we should have different bits for different interupt status 
     typedef struct packed {
-        logic           rxne_en,
-        logic txe_en,
-        logic txf_en,
-        logic eot_en,
+        logic           rxne_en;
+        logic txe_en;
+        logic txf_en;
+        logic eot_en;
         logic [27:0]    reserved;
     } im_r_t;
     
@@ -96,5 +96,5 @@ package spi_types;
         mis_r_t      mis;
         ic_r_t       ic;
         gclk_r_t     gclk;
-    } t_spi_csr_data; // control status register data
+    } t_spi_csr_regfile;  
 endpackage

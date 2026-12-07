@@ -4,7 +4,7 @@
 
 module spi_master_sm
     import spi_types::*;
-#(
+(
     parameter DATA_WIDTH = 32
 ) (
     input  wire                         clk_i,
@@ -188,7 +188,7 @@ module spi_master_sm
 
     reg [15:0] sclk_counter;
 
-    wire spi_tick = transmitting && (sclk_counter == reg_data_i.prescale.prescale);
+    wire spi_tick = transmitting && (sclk_counter == csr_data_i.prescale.prescale);
     wire restart_sclk_counter = spi_tick;
 
     always @(posedge clk_i) begin

@@ -109,9 +109,9 @@ module spi_wb_config_reg
     // TODO: always_ff
     always_ff @(posedge wb_clk_i) begin
         if (wb_rst_i) begin 
-            ctrl_r     <= 32'h00000040;
-            prescale_r <= 32'h00000002;
-            gclk_r     <= 32'h00000001;
+            ctrl_r     <= 32'h00000000;
+            prescale_r <= 32'h00000000;
+            gclk_r     <= 32'h00000000;
             im_r       <= 4'b0000;
         end 
         if (wbs_we_i && !wb_rst_i && wbs_ack_o)begin
@@ -132,10 +132,10 @@ module spi_wb_config_reg
                 end
                 ADDR_PRESCALE: begin 
                     if (wbs_sel_i[0]) begin
-                        prescale_r.data <= wbs_dat_i[7:0];
+                        prescale_r.prescale[7:0] <= wbs_dat_i[7:0];
                     end
                     if (wbs_sel_i[1]) begin 
-                        prescale_r.data <= wbs_dat_i[15:8];
+                        prescale_r.prescale[15:8] <= wbs_dat_i[15:8];
                     end
                 end 
                 ADDR_INTR : begin
