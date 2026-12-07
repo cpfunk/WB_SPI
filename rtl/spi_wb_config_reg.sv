@@ -16,7 +16,7 @@ module spi_wb_config_reg
     output logic [31:0] wbs_dat_o,
 
     // 2. SPI register file
-    output var t_spi_regfile spi_regfile,
+    output var t_spi_csr_regfile spi_regfile,
     
     // 3. Controller status
     input logic busy_i,
@@ -53,16 +53,13 @@ module spi_wb_config_reg
     data_r_t data_r;
     status_r_t   status;
     
-    //Interupt signal
+    //Interupt signal register
    
     ic_r_t ic_r;
     ris_r_t ris_r;
     im_r_t im_r;
+    mis_r_t mis_r;
 
-    logic [3:0] im_r;
-    logic [3:0] ris;
-    logic [3:0] mis;
-    logic [3:0] ic;
 
     logic eot_pending;
     // 8. Internal Wishbone control signals
@@ -130,28 +127,95 @@ module spi_wb_config_reg
                 end
                 ADDR_GCLK:begin
                     if (wbs_sel_i[0])begin
-                    gclk_r.en <= wbs_dat[0];
+                        gclk_r.en <= wbs_dat_i[0];
                     end
                 end
                 ADDR_PRESCALE: begin 
                     if (wbs_sel_i[0]) begin
                         prescale_r.data <= wbs_dat_i[7:0];
-                        if (wbs_sel_i[1])
-                            prescale_r.data <= wbs_dat_i[15:8];
+                    end
+                    if (wbs_sel_i[1]) begin 
+                        prescale_r.data <= wbs_dat_i[15:8];
                     end
                 end 
                 ADDR_INTR : begin
+                    //For wbs_dat_i and wbs_dat_o , the structure is  MIS : 15:12 , IC : 11->8 , RIS : 7:4 , AND IM :3:0
                     if (wbs_sel_i[0])begin
-                        im_r <= wbs_dat_i[3:0];
+                        im_r.rxne_en <= wbs_dat_i[0];  
+                        im_r.txe_en <= wbs_dat_i[1];
+                        im_r.txf_en <= wbs_dat_i[2];
+                        im_r.eot_en <= wbs_dat_i[3];
                     end
+                    // if (wbs_sel_i[1])begin
+                    //     ic_r.rxne <= wbs_dat_i[8];  
+                    //     ic_r.txe <= wbs_dat_i[9];
+                    //     ic_r.txf <= wbs_dat_i[10];
+                    //     ic_r.eot <= wbs_dat_i[11];                       
+                    // end
                 end
             endcase
         end
     end
-    //READ MODE
+    //////////////
+    //INTERUPT SIGNAL HANDLING///
+    /////////////
+    //IC should not be stored so putting in always_comb
+    always_comb begin
+        ic_r = '0;
+        if (wbs_ack_o && wbs_we_i && (offset == ADDR_INTR) &&wbs_sel_i[1]) begin
+            ic_r.rxne = wbs_dat_i[8];  
+            ic_r.txe = wbs_dat_i[9];
+            ic_r.txf = wbs_dat_i[10];
+            ic_r.eot = wbs_dat_i[11];      
+        end
+    end
+    always_comb begin 
+        mis_r = '0;
+        if ((offset == ADDR_INTR)) begin 
+            mis_r.rxne = ris_r.rxne && im_r.rxne_en;
+            mis_r.txe = ris_r.txe && im_r.txe_en;
+            mis_r.txf = ris_r.txf && im_r.txf_en;
+            mis_r.eot = ris_r.eot && im_r.eot_en;
+        end
+    end
+    //The pending status is stored until it gets update again by the processor 
+    always_ff @(posedge wb_clk_i) begin
+        if (wb_rst_i)
+            eot_pending <= 1'b0;
+        else if (eot_i)
+            eot_pending <= 1'b1;
+        else if (ic_r.eot)
+            eot_pending <= 1'b0;
+    end
+    // Raw interrupt status
+    always_comb begin
+        ris_r = '0;
+        ris_r.rxne = !rx_empty_i;
+        ris_r.txe  = tx_empty_i;
+        ris_r.txf  = tx_full_i;
+        ris_r.eot  = eot_pending;
+    end
+    assign irq_o = mis_r.rxne || mis_r.txe  || mis_r.txf  || mis_r.eot;
+    
+    
+    
+    
+    always_comb begin
+        data_r = '0;
+
+        if (!rx_empty_i) begin
+            data_r.data = rx_data_i;
+        end
+    end
+    
+    
+    ///////////////////
+    /////READ MODE
+    //////////////////////
     always_comb begin
         if (wb_rst_i) wbs_dat_o = 32'd0;
         else begin
+            wbs_dat_o = 32'd0;
             case(offset)
                     ADDR_CTRL:begin 
                         wbs_dat_o = ctrl_r;
@@ -163,35 +227,41 @@ module spi_wb_config_reg
                         wbs_dat_o = prescale_r;
                     end 
                     ADDR_INTR : begin
-                        
+                        wbs_dat_o[0] = im_r.rxne_en;
+                        wbs_dat_o[1] = im_r.txe_en;
+                        wbs_dat_o[2] = im_r.txf_en;
+                        wbs_dat_o[3] = im_r.eot_en;
+                        wbs_dat_o[4] = ris_r.rxne;
+                        wbs_dat_o[5] = ris_r.txe;
+                        wbs_dat_o[6] = ris_r.txf;
+                        wbs_dat_o[7] = ris_r.eot;
+                        wbs_dat_o[11:8] = 4'b0000;//Clear signal should never be stored so always send back 0000
+                        wbs_dat_o[12] = mis_r.rxne;
+                        wbs_dat_o[13] = mis_r.txe;
+                        wbs_dat_o[14] = mis_r.txf;
+                        wbs_dat_o[15] = mis_r.eot;
                     end
                     ADDR_STATUS : begin
-                        wbs_dat_o = status_r_t;
+                        wbs_dat_o = status;
                     end
                     ADDR_DATA : begin 
-                        data_r.data = rx_data_i;
-                        wbs_dat_o = data_r;
-                        if (wbs_ack_o && wbs_we_i && wbs_sel_i [1]){
-
-                        }
+                        wbs_dat_o = data_r;  
+                    end
+                    default: begin
+                        wbs_dat_o = '0;
                     end
             endcase
         end
     end
-    //Interupt logic--> still working not complete yet
-    assign ris.rxne = !rx_empty_i;
-    assign ris.txe  = tx_empty_i;
-    assign ris.txf  = tx_full_i;
-    assign ris.eot  = eot_pending;
-    // Masked interrupt status
-    assign mis = ris & im_r;
-    assign irq_o = |mis; //bit wise or here
-    //Update Regfile
+    
+    //**********************
+    ///Update Regfile
+    //********************
     always_comb begin
         spi_regfile.ctrl = ctrl_r;
         spi_regfile.status = status;
         spi_regfile.data = data_r;
-        spi_regfile.prescale_r_t = prescale_r;
+        spi_regfile.prescale = prescale_r;
 
         spi_regfile.im = im_r;
         spi_regfile.ris = ris_r;

@@ -44,10 +44,13 @@ package spi_types;
         logic [15:0]    prescale;
     } prescale_r_t;
 
-    // interrupt enable register
+    // interrupt enable register, we should have different bits for different interupt status 
     typedef struct packed {
-        logic           interrupt_enable;
-        logic [30:0]    reserved;
+        logic           rxne_en,
+        logic txe_en,
+        logic txf_en,
+        logic eot_en,
+        logic [27:0]    reserved;
     } im_r_t;
     
     // raw interrupt register
@@ -68,7 +71,7 @@ package spi_types;
         logic [27:0]    reserved;
     } mis_r_t;
 
-    // clear interrupt register
+    // interrupt mask set or clear register
     typedef struct packed {
         logic           rxne;   // recieve buffer full
         logic           txe;    // transmit buffer empty
