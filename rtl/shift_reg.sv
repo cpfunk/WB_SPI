@@ -53,7 +53,6 @@ module shift_reg
     reg  [MAX_FRAME_SIZE-1:0]         shift_r; // 16-bit shift register
     // only one pointer is needed since when reading into the shift register
     // the read value always overwrites the previously written value.
-    wire [$clog2(MAX_FRAME_SIZE)-1:0] shift_ptr;
     reg  [$clog2(MAX_FRAME_SIZE)-1:0] shift_ptr;
 
     // reg to store current state
@@ -195,7 +194,7 @@ module shift_reg
             case (state)
                 STATE_TX_FULL, STATE_SHIFTING: begin
                     if (shift_out_i) begin
-                        shift_ptr <= (order_i) ? shift_ptr + 1 : shift_ptr - 1;;
+                        shift_ptr <= (order_i) ? shift_ptr + 1 : shift_ptr - 1;
                     end                    
                 end
                 default: begin
@@ -213,9 +212,13 @@ module shift_reg
         else if (en_i) begin
             // clock the output to ensure that writing to the shift register
             // doesn't change the outputted value
-            if (shift_out_i) begin
-                tx_o <= shift_r[shift_ptr];
-            end
+            case (state)
+                STATE_TX_FULL: begin
+                    if (shift_out_i) begin
+                        tx_o <= shift_r[shift_ptr];
+                    end
+                end
+            endcase
         end
     end
 

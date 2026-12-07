@@ -19,19 +19,19 @@ module spi_master_sm
 #(
     parameter DATA_WIDTH = 32
 ) (
-    input  wire                         clk_i,
-    input  wire                         rst_i,      // active high reset
-    input  wire                         en_i,
-    input  wire [DATA_WIDTH-1:0]        tx_data_i,
-    input  wire                         write_i,    // assert when transmitting
-    output wire [DATA_WIDTH-1:0]        rx_data_o,  // received data output
-    input  wire                         read_i,     // assert when reading to advance FIFO
-    input  spi_types::t_spi_csr_data    csr_data_i,
-    output spi_types::t_spi_csr_data    csr_data_o,
-    output reg                          sclk_o,
-    output logic                        cs_o,
-    output reg                          mosi_o,
-    input  wire                         miso_i
+    input  wire                             clk_i,
+    input  wire                             rst_i,      // active high reset
+    input  wire                             en_i,
+    input  wire [DATA_WIDTH-1:0]            tx_data_i,
+    input  wire                             write_i,    // assert when transmitting
+    output wire [DATA_WIDTH-1:0]            rx_data_o,  // received data output
+    input  wire                             read_i,     // assert when reading to advance FIFO
+    input  wire spi_types::t_spi_csr_data   csr_data_i,
+    output      spi_types::t_spi_csr_data   csr_data_o,
+    output reg                              sclk_o,
+    output logic                            cs_o,
+    output reg                              mosi_o,
+    input  wire                             miso_i
 );
     //====================
     // SIGNAL ASSIGNMENTS
