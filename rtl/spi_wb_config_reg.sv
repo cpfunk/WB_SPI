@@ -25,7 +25,6 @@ module spi_wb_config_reg
     input  logic        tx_full_i,
     input  logic        tx_empty_i,
     output logic        tx_push_o,
-    output logic [15:0] tx_data_o,
 
     // 5. RX FIFO interface
     input  logic        rx_full_i,
@@ -90,9 +89,7 @@ module spi_wb_config_reg
     // 11. TX FIFO write interface
     // TODO
     assign tx_push_o = wbs_ack_o && wbs_we_i && (offset == ADDR_DATA) && data_selected ; // dont need to check full here because data selecte has already checked the wbs and txful case
-    assign tx_data_o[7:0] = wbs_sel_i[0] ? wbs_dat_i[7:0] : 8'd0;
 
-    assign tx_data_o[15:8] = wbs_sel_i[1] ? wbs_dat_i[15:8] : 8'd0;
     // 12. RX FIFO read interface
     assign rx_pop_o = wbs_ack_o && !wbs_we_i && (offset == ADDR_DATA) && data_selected  ;
     // 13. STATUS register generation
@@ -272,4 +269,5 @@ module spi_wb_config_reg
 
         spi_regfile.gclk = gclk_r;
     end
+    
 endmodule
