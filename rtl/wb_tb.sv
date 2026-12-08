@@ -13,7 +13,7 @@ module wb_tb;
     t_spi_csr_regfile spi_regfile;
     logic busy_i, tx_full_i, tx_empty_i, tx_push_o;
     logic rx_full_i, rx_empty_i, rx_pop_o;
-    logic [15:0] tx_data_o, rx_data_i;
+    logic [15:0] rx_data_i;
     logic eot_i, irq_o;
 
     spi_wb_config_reg dut (.*);
@@ -22,14 +22,14 @@ module wb_tb;
     // Count what a synchronous FIFO would actually accept at its clock edge.
     int pushes = 0, pops = 0;
     logic [15:0] last_tx;
-    always @(posedge wb_clk_i) begin
+    always_comb begin
         if (!wb_rst_i) begin
             if ($isunknown({tx_push_o, rx_pop_o}))
                 $fatal(1, "Unknown FIFO strobe");
             if (tx_push_o) begin
                 if (tx_full_i) $fatal(1, "Push into full TX FIFO");
                 pushes++;
-                last_tx = tx_data_o;
+                last_tx = spi_regfile.data.data;
             end
             if (rx_pop_o) begin
                 if (rx_empty_i) $fatal(1, "Pop from empty RX FIFO");

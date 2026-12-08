@@ -50,6 +50,8 @@ module spi_wb_config_reg
     prescale_r_t prescale_r;
     gclk_r_t     gclk_r;
     data_r_t data_r;
+    data_r_t data_read;
+    data_r_t data_write; 
     status_r_t   status;
     
     //Interupt signal register
@@ -110,6 +112,7 @@ module spi_wb_config_reg
             prescale_r <= 32'h00000000;
             gclk_r     <= 32'h00000000;
             im_r       <= 4'b0000;
+            data_write <= 32'h00000000;
         end 
         if (wbs_we_i && !wb_rst_i && wbs_ack_o)begin
             case(offset)
@@ -150,6 +153,14 @@ module spi_wb_config_reg
                     //     ic_r.eot <= wbs_dat_i[11];                       
                     // end
                 end
+                ADDR_DATA : begin 
+                    if (wbs_sel_i[0]) begin 
+                        data_write.data[7:0] <= wbs_dat_i[7:0];
+                    end            
+                    if (wbs_sel_i[1]) begin 
+                        data_write.data[15:8] <= wbs_dat_i[15:8];
+                    end 
+                end 
             endcase
         end
     end
@@ -198,14 +209,35 @@ module spi_wb_config_reg
     
     
     always_comb begin
-        data_r = '0;
+        data_read = '0;
 
         if (!rx_empty_i) begin
-            data_r.data = rx_data_i;
+            data_read.data = rx_data_i;
         end
     end
     
-    
+    always_comb begin 
+            data_r = '0;
+
+            if (wbs_we_i && wbs_ack_o && (offset == ADDR_DATA)) begin 
+                if (wbs_sel_i[0]) begin 
+                    data_r[7:0] <= data_write[7:0];
+             
+                end 
+                if (wbs_sel_i[1]) begin 
+                    data_r[15:8] <= data_write[15:8];
+                end
+            end
+            else begin 
+                 if (wbs_sel_i[0]) begin 
+                    data_r[7:0] <= data_read[7:0];
+             
+                end 
+                if (wbs_sel_i[1]) begin 
+                    data_r[15:8] <= data_read[15:8];
+                end
+            end
+    end 
     ///////////////////
     /////READ MODE
     //////////////////////
@@ -241,7 +273,7 @@ module spi_wb_config_reg
                     ADDR_STATUS : begin
                         wbs_dat_o = status;
                     end
-                    ADDR_DATA : begin 
+                    ADDR_DATA : begin                     
                         wbs_dat_o = data_r;  
                     end
                     default: begin
