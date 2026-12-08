@@ -1,15 +1,3 @@
-// Note: This module reads bits in to its input as it shifts them out of its output
-// thus it acts as both a rx and tx shift register
-
-// the problem here is that the read pointer and the write pointer were previously advancing on the same bit,
-// so the read always writes to the bit that is currently being outputted, which will cause the output to change
-// and may corrupt the input data.
-
-// FIX THE SHIFT REGISTER!!!
-
-// change state assign logic to a clocked rather than combinatorical block
-// also: the wrong bit will be outputted -> need to think about adding a 1-clock-cycle delay to make sure the currect bit is outputted!
-
 `default_nettype none
 module shift_reg
 #(
@@ -26,10 +14,10 @@ module shift_reg
     input  wire                     shift_in_i,         // when shift_i is asserted, one bit is shifted in
     input  wire [DATA_WIDTH-1:0]    data_i,             // 16-bit data input
     output wire [DATA_WIDTH-1:0]    data_o,             // 16-bit data output
-    output logic                    busy_o,             // indicates that bits are currently being shifted in/out
-    output logic                    tx_full_o,
-    output logic                    rx_full_o,
-    output logic                    empty_o,
+    output reg                      busy_o,             // indicates that bits are currently being shifted in/out
+    output reg                      tx_full_o,
+    output reg                      rx_full_o,
+    output reg                      empty_o,
     
     // rx and tx pins -> note: the rx pin is unbuffered -> should be buffered to provide reliable transmission
     input wire                      rx_i,
@@ -191,9 +179,10 @@ module shift_reg
             shift_ptr <= 4'd7;
         end
         else if (en_i) begin
+
             case (state)
                 STATE_TX_FULL, STATE_SHIFTING: begin
-                    if (shift_out_i) begin
+                    if (shift_in_i) begin
                         shift_ptr <= (order_i) ? shift_ptr + 1 : shift_ptr - 1;
                     end                    
                 end
@@ -207,18 +196,14 @@ module shift_reg
     // Assign output bits from TX shift reg
     always @(posedge clk_i) begin
         if (rst_i) begin
-            tx_o <= 0;
+            tx_o    <= 0;
         end
         else if (en_i) begin
             // clock the output to ensure that writing to the shift register
             // doesn't change the outputted value
-            case (state)
-                STATE_TX_FULL: begin
-                    if (shift_out_i) begin
-                        tx_o <= shift_r[shift_ptr];
-                    end
-                end
-            endcase
+            if (shift_out_i) begin
+                tx_o <= shift_r[shift_ptr];
+            end
         end
     end
 

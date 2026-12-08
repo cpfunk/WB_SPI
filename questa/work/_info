@@ -1,0 +1,108 @@
+m255
+K4
+z2
+Z0 !s12c _opt
+Z1 !s99 nomlopt
+R0
+R1
+R0
+R1
+R0
+R1
+R0
+R1
+R0
+R1
+R0
+R1
+R0
+R1
+R0
+R1
+R0
+R1
+R0
+R1
+R0
+R1
+R0
+R1
+R0
+R1
+R0
+R1
+!s11f vlog 2026.2 2026.05, May 18 2026
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+d/home/cpfunk/WB_SPI
+T_opt
+!i145 1
+!i144 0
+!s110 1796695909
+VkmUJ5h<DT;7Ddc[JI2@zH3
+04 12 4 work shift_reg_tb fast 0
+=3-6805ca47c690-6b176765-c6f73-2712b
+R1
+!s12f OEM100
+!s12b OEM100
+!s124 OEM100
+!s135 nogc
+!i152 0
+o-quiet -auto_acc_if_foreign -work work +acc
+Z2 tCvgOpt 0
+n@_opt
+OL;O;2026.2;84
+vshift_reg
+2/home/cpfunk/WB_SPI/rtl/shift_reg.sv
+Z3 DXx6 sv_std 3 std 0 22 @5XbY]_OacJl=`ToSm<M^0
+Z4 !s110 1796695906
+!i10b 1
+!s100 mfJcISgE:YXGI_d>@AJ:K3
+Id<0iEzM5MRMRjbzb`cD200
+S1
+Z5 d/home/cpfunk/WB_SPI/questa
+w1796695474
+8/home/cpfunk/WB_SPI/rtl/shift_reg.sv
+F/home/cpfunk/WB_SPI/rtl/shift_reg.sv
+!i122 41
+L0 2 209
+Z6 VDg1SIo80bB@j0V0VzS_@n1
+Z7 OL;L;2026.2;84
+r1
+!s85 0
+31
+Z8 !s108 1796695906.000000
+!s107 /home/cpfunk/WB_SPI/rtl/shift_reg.sv|
+!s90 -reportprogress|300|-work|work|-vopt|-sv|-stats=none|/home/cpfunk/WB_SPI/rtl/shift_reg.sv|
+!i113 0
+Z9 o-work work -sv -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+R2
+vshift_reg_tb
+2/home/cpfunk/WB_SPI/test/shift_reg_tb.sv
+R3
+R4
+!i10b 1
+!s100 R6lleK?:^N48ILVhoX98K3
+I^Mi:@Y_?o1e9=0bHb_NdF2
+S1
+R5
+w1796695900
+8/home/cpfunk/WB_SPI/test/shift_reg_tb.sv
+F/home/cpfunk/WB_SPI/test/shift_reg_tb.sv
+!i122 42
+L0 6 145
+R6
+R7
+r1
+!s85 0
+31
+R8
+!s107 /home/cpfunk/WB_SPI/test/shift_reg_tb.sv|
+!s90 -reportprogress|300|-work|work|-vopt|-sv|-stats=none|/home/cpfunk/WB_SPI/test/shift_reg_tb.sv|
+!i113 0
+R9
+R2

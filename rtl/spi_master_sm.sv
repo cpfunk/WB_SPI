@@ -300,17 +300,17 @@ module spi_master_sm
     task set_next_state(input [1:0] next_state_i);
             case(next_state_i)
                 STATE_CPOL: begin
-                    state_r  <= STATE_CPOL;
+                    state_r     <= STATE_CPOL;
                     sclk_o      <= cpol;
                     cs_o        <= '0;
                 end
                 STATE_CPOL_INV: begin
-                    state_r  <= STATE_CPOL_INV;
+                    state_r     <= STATE_CPOL_INV;
                     sclk_o      <= ~cpol;
                     cs_o        <= '0;
                 end
                 default: begin // STATE_IDLE
-                    state_r  <= STATE_IDLE;
+                    state_r     <= STATE_IDLE;
                     sclk_o      <= cpol;
                     cs_o        <= '1;
                 end

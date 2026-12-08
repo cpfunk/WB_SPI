@@ -1,0 +1,9 @@
+/home/cpfunk/WB_SPI/rtl/shift_reg.sv {2 {vlog -work work -vopt -sv -stats=none /home/cpfunk/WB_SPI/rtl/shift_reg.sv
+QuestaSim-64 vlog 2026.2 Compiler 2026.05 May 18 2026
+** Warning: (vlog-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+-- Compiling module shift_reg
+
+Top level modules:
+	shift_reg
+
+} {} {}}

@@ -1,0 +1,574 @@
+# //  Questa Sim-64
+# //  Version 2026.2 linux_x86_64 May 18 2026
+# //
+# // Unpublished work. Copyright 2026 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading project WB_SPI
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv failed with 1 errors.
+# 2 compiles, 1 failed with 1 error.
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv failed with 3 errors.
+# 2 compiles, 1 failed with 3 errors.
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv failed with 2 errors.
+# 2 compiles, 1 failed with 2 errors.
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv failed with 1 errors.
+# 2 compiles, 1 failed with 1 error.
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv failed with 1 errors.
+# 2 compiles, 1 failed with 1 error.
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+vsim -voptargs=+acc work.shift_reg_tb
+# ** Note: (vsim-220) '/home/cpfunk/WB_SPI/questa/WB_SPI.mpf' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs="+acc" work.shift_reg_tb 
+# Start time: 18:52:33 on Dec 07,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vopt-143) Recognized 1 FSM in module "shift_reg(fast)".
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=3.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 106
+add wave -position insertpoint  \
+sim:/shift_reg_tb/tx_o \
+sim:/shift_reg_tb/tx_full_o \
+sim:/shift_reg_tb/shift_out_i \
+sim:/shift_reg_tb/shift_in_i \
+sim:/shift_reg_tb/shift_data \
+sim:/shift_reg_tb/rx_i \
+sim:/shift_reg_tb/rx_full_o \
+sim:/shift_reg_tb/rst_i \
+sim:/shift_reg_tb/read_i \
+sim:/shift_reg_tb/order_i \
+sim:/shift_reg_tb/load_i \
+sim:/shift_reg_tb/i \
+sim:/shift_reg_tb/frame_size_sel_i \
+sim:/shift_reg_tb/empty_o \
+sim:/shift_reg_tb/data_o \
+sim:/shift_reg_tb/data_i \
+sim:/shift_reg_tb/clk_i \
+sim:/shift_reg_tb/busy_o
+write format wave -window wave.do
+# Could not find wave window named wave.do
+write format wave wave.do
+ls
+# vsim.wlf
+# wave.do
+# WB_SPI.cr.mti
+# WB_SPI.mpf
+# work
+run -all
+# ** Error: rx_full_o NOT ASSERTED! (rx_full_o = 0)
+#    Time: 680 ns  Scope: shift_reg_tb.unload_shift_reg File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 71
+# Value read from shift reg = 00000000
+# ** Note: $finish    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(101)
+#    Time: 900 ns  Iteration: 0  Instance: /shift_reg_tb
+# 1
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 101
+# Load canceled
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+run -all
+restart -f
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=2.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 109
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+restart -f
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=2.
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 109
+run -all
+# ** Error: rx_full_o NOT ASSERTED! (rx_full_o = 0)
+#    Time: 700 ns  Scope: shift_reg_tb.unload_shift_reg File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 71
+# Value read from shift reg = 00000000
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(104)
+#    Time: 920 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 104
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+restart -f
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=2.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 111
+run -all
+# ** Error: rx_full_o NOT ASSERTED! (rx_full_o = 0)
+#    Time: 1340 ns  Scope: shift_reg_tb.unload_shift_reg File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 73
+# Value read from shift reg = 00000000
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(106)
+#    Time: 1560 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 106
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+restart -f
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=2.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 115
+run -all
+# ** Error: rx_full_o NOT ASSERTED! (rx_full_o = 0)
+#    Time: 1340 ns  Scope: shift_reg_tb.unload_shift_reg File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 77
+# Value read from shift reg = 00000000
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(110)
+#    Time: 1560 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 110
+view structure
+# .main_pane.structure.interior.cs.body.struct
+add wave -position insertpoint  \
+sim:/shift_reg_tb/dut/shift_ptr
+ls
+# vsim.wlf
+# wave.do
+# WB_SPI.cr.mti
+# WB_SPI.mpf
+# work
+vim wave.do
+# [?1049h[22;0;0t[>4;2m[?1h=[?2004h[?1004h[1;24r[?12h[?12l[22;2t[22;1t[27m[23m[29m[m[H[2J[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?25l[24;1H"wave.do"[?2004l[>4;m[?2004h[>4;2m 38L, 1333B[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[1;1Honerror {resume}
+# [35mquietly[m WaveActivateNextPane {} 0[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/tx_o[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/tx_full_o[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/shift_out_i[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/shift_in_i[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/shift_data[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/rx_i[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/rx_full_o[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/rst_i[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/read_i[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/order_i[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/load_i
+# add wave -noupdate /shift_reg_tb/i[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/frame_size_sel_i
+# add wave -noupdate /shift_reg_tb/empty_o[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/data_o[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/data_i[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/clk_i[?2004l[>4;m[?2004h[>4;2m
+# add wave -noupdate /shift_reg_tb/busy_o[?2004l[>4;m[?2004h[>4;2m
+# TreeUpdate [SetDefaultTree]
+# WaveRestoreCursors {{Cursor 1} {0 ns} 0}[?2004l[>4;m[?2004h[>4;2m
+# [35mquietly[m wave cursor active 0[24;63H1,1[11CTop[1;1H[?25h[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[?2004l[>4;m[?2004h[>4;2m[24;1H[?2004l[>4;m[?1004l[?2004l[?1l>[>4;m[?1049l[23;0;0tVim: Error reading input, exiting...
+# Vim: Finished.
+# [24;1H[23;2t[23;1tVim: Warning: Output is not to a terminal
+# Vim: Warning: Input is not from a terminal
+# 
+do wave.do
+# vsim: End time: 19:15:14 on Dec 07,2026, Elapsed time: 0:22:41
+# Errors: 1, Warnings: 4
+# ** Note: (vsim-220) '/home/cpfunk/WB_SPI/questa/WB_SPI.mpf' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs=""+acc"" work.shift_reg_tb 
+# Start time: 19:15:14 on Dec 07,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 115
+do wave.do
+# QuestaSim-64 vlog 2026.2 Compiler 2026.05 May 18 2026
+# ** Error (suppressible): (vlog-1902) Option "-r" is not a valid option for this tool.
+# Use the -help option for complete vlog usage.
+# Errors: 1, Warnings: 0
+# ** Error: /usr/local/mentor/questasim/linux_x86_64/vlog failed.
+# Error in macro ./wave.do line 1
+# /usr/local/mentor/questasim/linux_x86_64/vlog failed.
+#     while executing
+# "vlog -r /*"
+do wave.do
+# ** Error: bad option "-voptargs="+acc"": must be blank, cget, configure, copy, data, get, put, read, redither, transparency, or write
+# Error in macro ./wave.do line 1
+# bad option "-voptargs="+acc"": must be blank, cget, configure, copy, data, get, put, read, redither, transparency, or write
+#     while executing
+# "sim -voptargs="+acc" work.shift_reg_tb"
+do wave.do
+# vsim: End time: 19:18:09 on Dec 07,2026, Elapsed time: 0:02:55
+# Errors: 2, Warnings: 3
+# ** Note: (vsim-220) '/home/cpfunk/WB_SPI/questa/WB_SPI.mpf' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs=""+acc"" work.shift_reg_tb 
+# Start time: 19:18:09 on Dec 07,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 115
+# QuestaSim-64 vlog 2026.2 Compiler 2026.05 May 18 2026
+# ** Error (suppressible): (vlog-1902) Option "-r" is not a valid option for this tool.
+# Use the -help option for complete vlog usage.
+# Errors: 1, Warnings: 0
+# ** Error: /usr/local/mentor/questasim/linux_x86_64/vlog failed.
+# Error in macro ./wave.do line 3
+# /usr/local/mentor/questasim/linux_x86_64/vlog failed.
+#     while executing
+# "vlog -r /*"
+do wave.do
+# vsim: End time: 19:18:32 on Dec 07,2026, Elapsed time: 0:00:23
+# Errors: 1, Warnings: 3
+# ** Note: (vsim-220) '/home/cpfunk/WB_SPI/questa/WB_SPI.mpf' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs=""+acc"" work.shift_reg_tb 
+# Start time: 19:18:32 on Dec 07,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 115
+# ** Error: rx_full_o NOT ASSERTED! (rx_full_o = 0)
+#    Time: 1340 ns  Scope: shift_reg_tb.unload_shift_reg File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 77
+# Value read from shift reg = 00000000
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(110)
+#    Time: 1560 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 110
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+restart -f
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=2.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 116
+run -all
+# Value read from shift reg = 00008000
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(111)
+#    Time: 1560 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 111
+do wave.do
+# vsim: End time: 19:21:36 on Dec 07,2026, Elapsed time: 0:03:04
+# Errors: 0, Warnings: 4
+# ** Note: (vsim-220) '/home/cpfunk/WB_SPI/questa/WB_SPI.mpf' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs=""+acc"" work.shift_reg_tb 
+# Start time: 19:21:36 on Dec 07,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 116
+# Value read from shift reg = 00008000
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(111)
+#    Time: 1560 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 111
+add wave -position insertpoint  \
+sim:/shift_reg_tb/dut/shift_r
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+restart -f
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=2.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 116
+run -all
+# Value read from shift reg = 00008000
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(111)
+#    Time: 1640 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 111
+add wave -position insertpoint  \
+sim:/shift_reg_tb/dut/shift_ptr
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+do wave.do
+# vsim: End time: 19:37:30 on Dec 07,2026, Elapsed time: 0:15:54
+# Errors: 0, Warnings: 5
+# ** Note: (vsim-220) '/home/cpfunk/WB_SPI/questa/WB_SPI.mpf' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs=""+acc"" work.shift_reg_tb 
+# Start time: 19:37:30 on Dec 07,2026
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vopt-143) Recognized 1 FSM in module "shift_reg(fast)".
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=3.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 116
+# Value read from shift reg = 00008000
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(111)
+#    Time: 1640 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 111
+add wave -position insertpoint  \
+sim:/shift_reg_tb/dut/shift_ptr
+add wave -position insertpoint  \
+sim:/shift_reg_tb/dut/clk_i
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+restart -f
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=2.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 116
+do wave.do
+# vsim: End time: 19:40:21 on Dec 07,2026, Elapsed time: 0:02:51
+# Errors: 0, Warnings: 4
+# ** Note: (vsim-220) '/home/cpfunk/WB_SPI/questa/WB_SPI.mpf' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs=""+acc"" work.shift_reg_tb 
+# Start time: 19:40:21 on Dec 07,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 116
+# Value read from shift reg = 00000080
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(111)
+#    Time: 1640 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 111
+add wave -position insertpoint  \
+sim:/shift_reg_tb/dut/shift_ptr
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+do wave.do
+# vsim: End time: 19:51:21 on Dec 07,2026, Elapsed time: 0:11:00
+# Errors: 0, Warnings: 4
+# ** Note: (vsim-220) '/home/cpfunk/WB_SPI/questa/WB_SPI.mpf' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs=""+acc"" work.shift_reg_tb 
+# Start time: 19:51:21 on Dec 07,2026
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=3.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 116
+# Value read from shift reg = 00000080
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(111)
+#    Time: 1640 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 111
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+do wave.do
+# vsim: End time: 19:51:25 on Dec 07,2026, Elapsed time: 0:00:04
+# Errors: 0, Warnings: 6
+# ** Note: (vsim-220) '/home/cpfunk/WB_SPI/questa/WB_SPI.mpf' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs=""+acc"" work.shift_reg_tb 
+# Start time: 19:51:25 on Dec 07,2026
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=3.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 116
+# Value read from shift reg = 00000080
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(111)
+#    Time: 1640 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 111
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+restart -f
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vopt-143) Recognized 1 FSM in module "shift_reg(fast)".
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=2.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 116
+run -all
+# Value read from shift reg = 00000080
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(111)
+#    Time: 1640 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 111
+add wave -position insertpoint  \
+sim:/shift_reg_tb/dut/shift_ptr
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+restart -f
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vopt-143) Recognized 1 FSM in module "shift_reg(fast)".
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=2.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 117
+do wave.do
+# vsim: End time: 19:59:36 on Dec 07,2026, Elapsed time: 0:08:11
+# Errors: 0, Warnings: 4
+# ** Note: (vsim-220) '/home/cpfunk/WB_SPI/questa/WB_SPI.mpf' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs=""+acc"" work.shift_reg_tb 
+# Start time: 19:59:36 on Dec 07,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 117
+# Value read from shift reg = 00000080
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(112)
+#    Time: 1645 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 112
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+do wave.do
+# vsim: End time: 20:02:55 on Dec 07,2026, Elapsed time: 0:03:19
+# Errors: 0, Warnings: 4
+# ** Note: (vsim-220) '/home/cpfunk/WB_SPI/questa/WB_SPI.mpf' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs=""+acc"" work.shift_reg_tb 
+# Start time: 20:02:55 on Dec 07,2026
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vopt-143) Recognized 1 FSM in module "shift_reg(fast)".
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=3.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 117
+# Value read from shift reg = 00000080
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(112)
+#    Time: 1645 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 112
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+restart -f
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vopt-143) Recognized 1 FSM in module "shift_reg(fast)".
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=2.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 117
+run -all
+# Value read from shift reg = 00000000
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(112)
+#    Time: 1645 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 112
+# Compile of shift_reg.sv was successful with warnings.
+# Compile of shift_reg_tb.sv was successful with warnings.
+# 2 compiles, 0 failed with no errors.
+restart -f
+# ** Note: (vsim-12125) Error and warning message counts have been reset to '0' because of 'restart'.
+# ** Note: (vsim-3813) Design is being optimized due to module recompilation...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=2.
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 130
+do wave.do
+# vsim: End time: 20:11:54 on Dec 07,2026, Elapsed time: 0:08:59
+# Errors: 0, Warnings: 4
+# ** Note: (vsim-220) '/home/cpfunk/WB_SPI/questa/WB_SPI.mpf' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs=""+acc"" work.shift_reg_tb 
+# Start time: 20:11:54 on Dec 07,2026
+# ** Note: (vsim-8009) Loading existing optimized design _opt
+# Loading sv_std.std
+# Loading work.shift_reg_tb(fast)
+# Loading work.shift_reg(fast)
+# ** Warning: (vsim-3015) [PCDPC] - Port size (1) does not match connection size (32) for port 'en_i'. The port definition is at: /home/cpfunk/WB_SPI/rtl/shift_reg.sv(8).
+#    Time: 0 ns  Iteration: 0  Instance: /shift_reg_tb/dut File: /home/cpfunk/WB_SPI/test/shift_reg_tb.sv Line: 130
+# Value read from shift reg = 000000db
+# ** Note: $stop    : /home/cpfunk/WB_SPI/test/shift_reg_tb.sv(112)
+#    Time: 1645 ns  Iteration: 0  Instance: /shift_reg_tb
+# Break in Module shift_reg_tb at /home/cpfunk/WB_SPI/test/shift_reg_tb.sv line 112
+add wave -position insertpoint  \
+sim:/shift_reg_tb/slave_data

@@ -35,8 +35,10 @@ module fifo
         if (rst_i) begin
             read_ptr_r <= 0;
         end
-        else if (en_i && read_pulse_i && !empty_o) begin
-            read_ptr_r <= read_ptr_r + 1;
+        else if (en_i) begin
+            if (read_pulse_i && !empty_o) begin
+                read_ptr_r <= read_ptr_r + 1;
+            end
         end
     end
     
@@ -45,8 +47,10 @@ module fifo
         if (rst_i) begin
             write_ptr_r <= 0;
         end
-        else if (en_i && write_pulse_i && !full_o) begin
-            write_ptr_r <= next_write_pointer;
+        else if (en_i) begin
+            if (write_pulse_i && !full_o) begin
+                write_ptr_r <= next_write_pointer;
+            end
         end
     end
     
@@ -58,8 +62,10 @@ module fifo
                 fifo_r[i] <= 0;
             end
         end
-        else if (en_i && write_pulse_i && !full_o) begin
-            fifo_r[write_ptr_r] <= data_i;
+        else if (en_i) begin
+            if (write_pulse_i && !full_o) begin
+                fifo_r[write_ptr_r] <= data_i;
+            end
         end
     end
     
