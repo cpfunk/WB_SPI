@@ -87,12 +87,12 @@ module spi_wb_config_reg
     assign wbs_ack_o = request && !blocked;
     // 11. TX FIFO write interface
     // *TODO*
-    assign tx_push_o = wbs_ack_o && wbs_we_i && (offset == ADDR_DATA) && data_selected ; // dont need to check full here because data selecte has already checked the wbs and txful case
+    assign tx_push_o = wbs_ack_o && wbs_we_i && (offset == ADDR_DATA) && data_selected; // dont need to check full here because data selecte has already checked the wbs and txful case
 
     // 12. RX FIFO read interface
-    assign rx_pop_o = wbs_ack_o && !wbs_we_i && (offset == ADDR_DATA) && data_selected  ;
+    assign rx_pop_o = wbs_ack_o && !wbs_we_i && (offset == ADDR_DATA) && data_selected && !tx_empty_i ;
     // 13. STATUS register generation
-    always_comb begin
+    always @(*) begin
         status = 32'd0;
         status.rx_full = rx_full_i;
         status.rx_empty = rx_empty_i;
@@ -108,7 +108,7 @@ module spi_wb_config_reg
             prescale_r <= 32'h00000000;
             gclk_r     <= 32'h00000000;
             im_r       <= 4'b0000;
-            data_write <= 32'h00000000;
+            //data_write <= 32'h00000000;
         end
         if (wbs_we_i && !wb_rst_i && wbs_ack_o)begin
             case(offset)
@@ -142,22 +142,14 @@ module spi_wb_config_reg
                         im_r.eot_en <= wbs_dat_i[3];
                     end
                 end
-                ADDR_DATA : begin
-                    if (wbs_sel_i[0]) begin
-                        data_write.data[7:0] <= wbs_dat_i[7:0];
-                    end
-                    if (wbs_sel_i[1]) begin
-                        data_write.data[15:8] <= wbs_dat_i[15:8];
-                    end
-                end
             endcase
         end
     end
     //////////////
     //INTERUPT SIGNAL HANDLING///
     /////////////
-    //IC should not be stored so putting in always_comb
-    always_comb begin
+    //IC should not be stored so putting in always @(*)
+    always @(*) begin
         ic_r = '0;
         if (wbs_ack_o && wbs_we_i && (offset == ADDR_IC) && wbs_sel_i[0]) begin
             ic_r.rxne = wbs_dat_i[0];
@@ -166,7 +158,7 @@ module spi_wb_config_reg
             ic_r.eot = wbs_dat_i[3];
         end
     end
-    always_comb begin
+    always @(*) begin
         mis_r = '0;
         mis_r.rxne = ris_r.rxne && im_r.rxne_en;
         mis_r.txe = ris_r.txe && im_r.txe_en;
@@ -183,7 +175,7 @@ module spi_wb_config_reg
             eot_pending <= 1'b0;
     end
     // Raw interrupt status
-    always_comb begin
+    always @(*) begin
         ris_r = '0;
         ris_r.rxne = !rx_empty_i;
         ris_r.txe  = tx_empty_i;
@@ -191,22 +183,22 @@ module spi_wb_config_reg
         ris_r.eot  = eot_pending;
     end
     assign irq_o = mis_r.rxne || mis_r.txe  || mis_r.txf  || mis_r.eot;
-    always_comb begin
+    always @(*) begin
         data_read = '0;
 
         if (!rx_empty_i) begin
             data_read.data = rx_data_i;
         end
     end
-    always_comb begin
+    always @(*) begin
             data_r = '0;
 
             if (wbs_we_i && wbs_ack_o && (offset == ADDR_DATA)) begin
                 if (wbs_sel_i[0]) begin
-                    data_r[7:0] <= data_write[7:0];
+                    data_r[7:0] <= wbs_dat_i[7:0];
                 end
                 if (wbs_sel_i[1]) begin
-                    data_r[15:8] <= data_write[15:8];
+                    data_r[15:8] <= wbs_dat_i[15:8];
                 end
             end
             else begin
@@ -254,7 +246,7 @@ module spi_wb_config_reg
     //**********************
     ///Update Regfile
     //********************
-    always_comb begin
+    always @(*) begin
         spi_regfile.ctrl = ctrl_r;
         spi_regfile.status = status;
         spi_regfile.data = data_r;

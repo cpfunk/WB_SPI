@@ -85,10 +85,12 @@ module spi_master_sm
     /*//////////////////////////////////////////////////////
     rx fifo loading/shift register unloading control signal
     //////////////////////////////////////////////////////*/
-
+    // transmitting is asserted when data is written to the fifo.
+    // the SPI controller continues transmitting unitil the fifo is empty
+    wire transmitting = !cs_o;
     // assert read_shift_reg when the shift register's
     // recieve is full and the rx fifo is not full 
-    wire read_shift_reg = shift_reg_rx_full && !rx_fifo_full;
+    wire read_shift_reg = shift_reg_rx_full && !rx_fifo_full && !transmitting;
 
     /*//////////////////////////////////
     signals for clock polarity and phase
@@ -105,10 +107,6 @@ module spi_master_sm
     /*//////////////////////
     misc. signal assignments
     //////////////////////*/
-
-    // transmitting is asserted when data is written to the fifo.
-    // the SPI controller continues transmitting unitil the fifo is empty
-    wire transmitting = !cs_o;
     
     /*///////////////////////////
     signals for spi state machine
@@ -334,7 +332,7 @@ module spi_master_sm
                         else begin
                             set_next_state(STATE_CPOL_INV);
                         end 
-                    end
+                   end
                 end
                 STATE_CPOL_INV: begin
                     if (spi_tick) begin
