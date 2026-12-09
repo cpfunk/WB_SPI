@@ -1,10 +1,6 @@
 `define FIFO_DEPTH 4
 
-
-//==========================================================
-// Note: area optimization: shared adder vs individual adder
-//==========================================================
-
+`default_nettype none
 module fifo
 #(
     parameter DATA_WIDTH = 16
@@ -12,10 +8,10 @@ module fifo
     input  wire                     clk_i,
     input  wire                     rst_i,
     input  wire                     en_i, // enable for clock gating
-    input  wire                     read_pulse_i,
-    input  wire                     write_pulse_i,
     input  wire [DATA_WIDTH-1:0]    data_i,
-    output wire                     data_o,
+    input  wire                     pop_pulse_i,
+    output wire [DATA_WIDTH-1:0]    data_o,
+    input  wire                     push_pulse_i,
     output wire                     full_o,
     output wire                     empty_o
 );
@@ -35,7 +31,7 @@ module fifo
         if (rst_i) begin
             read_ptr_r <= 0;
         end
-        else if (en_i && read_pulse_i && !empty_o) begin
+        else if (en_i && pop_pulse_i && !empty_o) begin
             read_ptr_r <= read_ptr_r + 1;
         end
     end
@@ -45,7 +41,7 @@ module fifo
         if (rst_i) begin
             write_ptr_r <= 0;
         end
-        else if (en_i && write_pulse_i && !full_o) begin
+        else if (en_i && push_pulse_i && !full_o) begin
             write_ptr_r <= next_write_pointer;
         end
     end
@@ -58,7 +54,7 @@ module fifo
                 fifo_r[i] <= 0;
             end
         end
-        else if (en_i && write_pulse_i && !full_o) begin
+        else if (en_i && push_pulse_i && !full_o) begin
             fifo_r[write_ptr_r] <= data_i;
         end
     end
@@ -67,3 +63,4 @@ module fifo
     assign data_o = fifo_r[write_ptr_r];
 
 endmodule
+`default_nettype wire

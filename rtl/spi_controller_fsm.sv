@@ -7,6 +7,19 @@ FIXME:  Because load_shift_reg = !tx_fifo_empty && shift_empty, confirm in wavef
         will pulse for two cycles and pop two words out of tx_fifo instead of one.
 /////////////////////////////////////////////////////////////////////////////////////////////*/
 
+
+/*//////////////////////////////////////////////////////////////////////////////////////////////
+Area optimizations:
+
+* Share the tx fifo's read pointer with the rx fifo's write pointer. Similarly,
+share the rx fifo's read pointer with the tx fifo's write pointer.
+
+* Share the tx and rx shift register.
+
+* Share add 1 where possible.
+
+/////////////////////////////////////////////////////////////////////////////////////////////*/
+
 // Note: Check how much delay is between cs going high again and going low again after a transmission
 
 // Make sure all outputs are driven by a register!!!
@@ -14,44 +27,42 @@ FIXME:  Because load_shift_reg = !tx_fifo_empty && shift_empty, confirm in wavef
 `include "spi_types.sv"
 
 `default_nettype none
-module spi_master_sm
+module spi_controller_fsm
     import spi_types::*;
 #(
     parameter DATA_WIDTH = 32
 ) (
-    input  wire                         clk_i,
-    input  wire                         rst_i,      // active high reset
-    input  wire                         en_i,
-    input  wire                         write_i,    // assert when transmitting
-    input  wire                         read_i,     // assert when reading to advance FIFO
-    input  var spi_types::t_spi_csr_regfile    csr_data_i,
-    output var spi_types::t_spi_csr_regfile    csr_data_o,
-    output reg                          sclk_o,
-    output logic                        cs_o,
-    output reg                          mosi_o,
-    input  wire                         miso_i
+    input  wire                     clk_i,
+    input  wire                     rst_i,
+    input  wire                     clk_en,
+    input  wire                     write_i,
+    input  wire                     read_i,
+    input  var t_spi_csr_regfile    csr_data_i,
+    output var t_spi_csr_regfile    csr_data_o,
+    input  logic                    rx_fifo_pop_i,  // assert when transmitting
+    input  logic                    tx_fifo_push_i, // assert when reading to advance FIFO
+    output reg                      sclk_o,
+    output logic                    cs_o,
+    output reg                      mosi_o,
+    input  wire                     miso_i
 );
-    //====================
-    // SIGNAL ASSIGNMENTS
-    //====================
+    //===================================
+    // SIGNAL DECLARATIONS & ASSIGNMENTS
+    //===================================
 
     /*///////
     constants
     ///////*/
 
-    localparam MAX_FRAME_SIZE   = 16;
+    localparam MAX_FRAME_SIZE       = 16;
 
     localparam [1:0] STATE_IDLE     = 0;
     localparam [1:0] STATE_CPOL     = 1;
     localparam [1:0] STATE_CPOL_INV = 2;
-
-    //====================
-    // SIGNAL ASSIGNMENTS
-    //====================
     
-    /*////////////////////////////////////
-    shift register loading control signals
-    ////////////////////////////////////*/
+    /*///////////////////////////////////////////
+    shift register status loading control signals
+    ///////////////////////////////////////////*/
     
     // shift register signals
     wire shift_reg_busy;
@@ -72,6 +83,8 @@ module spi_master_sm
     wire tx_fifo_empty;
     wire [MAX_FRAME_SIZE-1:0] tx_fifo_data_in;
     wire [MAX_FRAME_SIZE-1:0] tx_fifo_data_out;
+
+    logic eot;
     
     /*//////////////////////////////////////////////////////
     tx fifo unloading/shift register loading control signal
@@ -102,14 +115,17 @@ module spi_master_sm
     logic sample_data_edge;
     logic shift_data_edge;
     
-    /*//////////////////////
-    misc. signal assignments
-    //////////////////////*/
+    /*///////////////////////
+    misc. signal declarations
+    ///////////////////////*/
 
     // transmitting is asserted when data is written to the fifo.
     // the SPI controller continues transmitting unitil the fifo is empty
     wire transmitting = !cs_o;
     
+    // clock gating signal
+    logic clk_en = csr_data_i.gclk.en;
+
     /*///////////////////////////
     signals for spi state machine
     ///////////////////////////*/
@@ -124,12 +140,11 @@ module spi_master_sm
     wire shift_read_pulse;
     wire shift_write_pulse;
 
-    //===========================
-    // OUTPUT STRUCT ASSIGNMENTS
-    //===========================
+    //==============================
+    // ASSIGNMENT FOR OUTPUT TO CSR
+    //==============================
 
     always @(*) begin
-
         // tie off unused outputs
         csr_data_o.ctrl             = '0;
         csr_data_o.status           = '0;
@@ -141,13 +156,21 @@ module spi_master_sm
         csr_data_o.ic               = '0;
         csr_data_o.gclk             = '0;
 
-        // assign used outputs
+        // status register outputs
         csr_data_o.status.rx_full   = rx_fifo_full;
         csr_data_o.status.rx_empty  = rx_fifo_empty;
         csr_data_o.status.tx_full   = tx_fifo_full;
         csr_data_o.status.tx_empty  = tx_fifo_empty;
         csr_data_o.status.busy      = shift_reg_busy;
+        
+        // data register output
         csr_data_o.data.data        = rx_fifo_data_out;
+        
+        // raw interrupt status register outputs
+        csr_data_o.ris.rxne         = !rx_fifo_empty;
+        csr_data_o.ris.txe          = tx_fifo_empty;
+        csr_data_o.ris.txf          = tx_fifo_full;
+        csr_data_o.ris.eot          = eot;
     end
     
     //==========================
@@ -159,7 +182,7 @@ module spi_master_sm
     ) rx_fifo (
         .clk_i(clk_i),
         .rst_i(rst_i),
-        .en_i(en_i),
+        .clk_en(clk_en),
         .read_pulse_i(read_i),
         .write_pulse_i(read_shift_reg),
         .data_i(rx_fifo_data_in),
@@ -168,15 +191,14 @@ module spi_master_sm
         .empty_o(rx_fifo_empty)
     );
  
-
-    assign tx_fifo_data_in = csr_data_i.data;
+    assign tx_fifo_data_in = csr_data_i.data.data;
 
     fifo #(
         .DATA_WIDTH(MAX_FRAME_SIZE)
     ) tx_fifo (
         .clk_i(clk_i),
         .rst_i(rst_i),
-        .en_i(en_i),
+        .clk_en(clk_en),
         .read_pulse_i(load_shift_reg),
         .write_pulse_i(write_i),
         .data_i(tx_fifo_data_in),
@@ -191,7 +213,7 @@ module spi_master_sm
     ) shift_reg (
         .clk_i(clk_i),
         .rst_i(rst_i),
-        .en_i(en_i),
+        .clk_en(clk_en),
         .data_i(tx_fifo_data_out),
         .load_i(load_shift_reg),
         .read_i(read_shift_reg),
@@ -213,7 +235,7 @@ module spi_master_sm
         if (rst_i) begin
             rx_buffer_r <= '0;
         end
-        else if (en_i) begin
+        else if (clk_en) begin
             rx_buffer_r <= miso_i;
         end
     end
@@ -230,7 +252,7 @@ module spi_master_sm
         if (rst_i) begin
             sclk_counter <= '0;
         end
-        else if (en_i) begin
+        else if (clk_en) begin
             if (transmitting) begin
                     sclk_counter <= (spi_tick) ? 0 : sclk_counter + 1;
             end
@@ -273,7 +295,7 @@ module spi_master_sm
         if (rst_i) begin
             sclk_old <= '0;
         end
-        else if (en_i) begin
+        else if (clk_en) begin
             sclk_old <= sclk_o;
         end
     end
@@ -282,7 +304,7 @@ module spi_master_sm
         if (rst_i) begin 
             transmitting_old <= '0;
         end
-        else if (en_i) begin
+        else if (clk_en) begin
             transmitting_old <= transmitting;
         end
     end
@@ -295,19 +317,22 @@ module spi_master_sm
     task set_next_state(input [1:0] next_state_i);
             case(next_state_i)
                 STATE_CPOL: begin
-                    state_r  <= STATE_CPOL;
+                    state_r     <= STATE_CPOL;
                     sclk_o      <= cpol;
                     cs_o        <= '0;
+                    eot         <= '1;
                 end
                 STATE_CPOL_INV: begin
-                    state_r  <= STATE_CPOL_INV;
+                    state_r     <= STATE_CPOL_INV;
                     sclk_o      <= ~cpol;
                     cs_o        <= '0;
+                    eot         <= '0;
                 end
                 default: begin // STATE_IDLE
-                    state_r  <= STATE_IDLE;
+                    state_r     <= STATE_IDLE;
                     sclk_o      <= cpol;
                     cs_o        <= '1;
+                    eot         <= tx_fifo_empty;
                 end
             endcase
     endtask
@@ -319,7 +344,7 @@ module spi_master_sm
             sclk_o      <= '0;
             cs_o        <= '1;
         end
-        else if (en_i) begin
+        else if (clk_en) begin
             case(state_r)
                 STATE_IDLE: begin
                     if (!shift_empty) begin

@@ -42,59 +42,59 @@ package spi_types;
     typedef struct packed {
         logic [15:0]    reserved;
         logic [15:0]    prescale;
-    } prescale_r_t;
+    } pr_r_t;
 
     // interrupt enable register, we should have different bits for different interupt status 
     typedef struct packed {
-        logic           rxne_en;
-        logic txe_en;
-        logic txf_en;
-        logic eot_en;
         logic [27:0]    reserved;
+        logic           eot_en;
+        logic           rxne_en;
+        logic           txf_en;
+        logic           txe_en;
     } im_r_t;
     
     // raw interrupt register
     typedef struct packed {
-        logic           rxne;   // recieve buffer full
-        logic           txe;    // transmit buffer empty
-        logic           txf;    // transmit buffer full
-        logic           eot;    // end of transmission
         logic [27:0]    reserved;
+        logic           eot;    // end of transmission
+        logic           rxne;   // recieve buffer not empty
+        logic           txf;    // transmit buffer full
+        logic           txe;    // transmit buffer empty
     } ris_r_t;
     
     // masked interrupt status
     typedef struct packed {
-        logic           rxne;   // recieve buffer full
-        logic           txe;    // transmit buffer empty
-        logic           txf;    // transmit buffer full
-        logic           eot;    // end of transmission
         logic [27:0]    reserved;
+        logic           eot;    // end of transmission
+        logic           rxne;   // recieve buffer not empty
+        logic           txf;    // transmit buffer full
+        logic           txe;    // transmit buffer empty
     } mis_r_t;
 
-    // interrupt mask set or clear register
+    // interrupt mask clear register
     typedef struct packed {
-        logic           rxne;   // recieve buffer full
-        logic           txe;    // transmit buffer empty
-        logic           txf;    // transmit buffer full
-        logic           eot;    // end of transmission
         logic [27:0]    reserved;
+        logic           eot;    // end of transmission
+        logic           rxne;   // recieve buffer not empty
+        logic           txf;    // transmit buffer full
+        logic           txe;    // transmit buffer empty
     } ic_r_t;
 
     // clock gate
     typedef struct packed {
-        logic           en;
         logic [30:0]    reserved;
+        logic           en;
     } gclk_r_t;
 
     typedef struct {
-        ctrl_r_t     ctrl;
-        status_r_t   status;
-        data_r_t     data;
-        prescale_r_t prescale;
-        im_r_t       im;
-        ris_r_t      ris;
-        mis_r_t      mis;
-        ic_r_t       ic;
-        gclk_r_t     gclk;
-    } t_spi_csr_regfile;  
+        ctrl_r_t    ctrl;
+        status_r_t  status;
+        data_r_t    data;
+        pr_r_t      prescale;
+        im_r_t      im;
+        ris_r_t     ris;
+        mis_r_t     mis;
+        ic_r_t      ic;
+        gclk_r_t    gclk;
+    } t_spi_csr_data;  
 endpackage

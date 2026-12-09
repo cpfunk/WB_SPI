@@ -26,7 +26,7 @@ module shift_reg
     localparam MAX_FRAME_SIZE = 16;
     
     // shift register states
-    localparam [3:0] STATE_IDLE    = 4'd0;
+    localparam [3:0] STATE_IDLE     = 4'd0;
     localparam [3:0] STATE_TX_FULL  = 4'd1;
     localparam [3:0] STATE_SHIFTING = 4'd2;
     localparam [3:0] STATE_RX_FULL  = 4'd3;
