@@ -48,6 +48,8 @@ module shift_reg
 
     // this mux is used to select between 16-bit and 8-bit dataframes
     logic [$clog2(MAX_FRAME_SIZE)-1:0] shift_ptr_end;
+
+    wire shift_end = (shift_ptr == shift_ptr_end);
     
     // start at 0 only when shifting least significant bits out first
     logic [$clog2(MAX_FRAME_SIZE)-1:0] shift_ptr_start_val;
@@ -78,7 +80,7 @@ module shift_reg
     // shift register unloading (16-bit output)
     assign data_o = (frame_size_sel_i) ? shift_r : {8'b0, shift_r[(MAX_FRAME_SIZE/2)-1:0]};
 
-    assign last_shift_pulse = (shift_ptr == shift_ptr_end) && shift_in_i;
+    assign last_shift_pulse = shift_end && shift_in_i;
 
     //==================================
     // STATE MACHINE FOR SHIFT REGISTER
@@ -92,7 +94,7 @@ module shift_reg
                     tx_full_o   <= 1;
                     empty_o     <= 0;
                     rx_full_o   <= 0;
-                    busy_o      <= 0;
+                    busy_o      <= 1;
                 end
                 STATE_SHIFTING: begin
                     state       <= STATE_SHIFTING;
@@ -182,7 +184,7 @@ module shift_reg
 
             case (state)
                 STATE_TX_FULL, STATE_SHIFTING: begin
-                    if (shift_in_i) begin
+                    if (shift_in_i && !shift_end) begin
                         shift_ptr <= (order_i) ? shift_ptr + 1 : shift_ptr - 1;
                     end                    
                 end
@@ -206,6 +208,8 @@ module shift_reg
             end
         end
     end
+
+    
 
 endmodule
 `default_nettype wire

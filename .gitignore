@@ -1,3 +1,5 @@
 /rtl/**
 !/rtl/**/
 !/rtl/**/*.sv
+/questa/*
+!/questa/*.do

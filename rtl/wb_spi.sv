@@ -1,21 +1,23 @@
 `include "spi_types.sv"
+`include "spi_controller_fsm.sv"
+`include "spi_csr.sv"
 
 `default_nettype none
 module wb_spi
     import  spi_types::*;
 (
     // Wishbone ports
-    input  wire                wb_clk_i,
-    input  wire                wb_rst_i, 
-    input  wire                wbs_stb_i, //If the processor is requesting a valid transfer
-    input  wire                wbs_cyc_i, //If the processor is initiating or maintaining a bus cycle
-    input  wire                wbs_we_i,  // READ = 0,  WRITE = 1
-    input  wire [3:0]          wbs_sel_i, //which byte lane to accesss
-    input  wire [31:0]         wbs_dat_i,
-    input  wire [31:0]         wbs_adr_i,
+    input  wire                 wb_clk_i,
+    input  wire                 wb_rst_i, 
+    input  wire                 wb_stb_i, //If the processor is requesting a valid transfer
+    input  wire                 wb_cyc_i, //If the processor is initiating or maintaining a bus cycle
+    input  wire                 wb_we_i,  // READ = 0,  WRITE = 1
+    input  wire [3:0]           wb_sel_i, //which byte lane to accesss
+    input  wire [31:0]          wb_dat_i,
+    input  wire [31:0]          wb_adr_i,
 
-    output logic                wbs_ack_o,
-    output logic [31:0]         wbs_dat_o,
+    output logic                wb_ack_o,
+    output logic [31:0]         wb_dat_o,
 
     // SPI master ports
     output wire                 sclk_o,
@@ -47,22 +49,22 @@ spi_csr csr(
     // wishbone interface
     .wb_clk_i(wb_clk_i),
     .wb_rst_i(wb_rst_i), 
-    .wbs_stb_i(wbs_stb_i),
-    .wbs_cyc_i(wbs_cyc_i),
-    .wbs_we_i(wbs_we_i),
-    .wbs_sel_i(wbs_sel_i),
-    .wbs_dat_i(wbs_dat_i),
-    .wbs_adr_i(wbs_adr_i),
+    .wb_stb_i(wb_stb_i),
+    .wb_cyc_i(wb_cyc_i),
+    .wb_we_i(wb_we_i),
+    .wb_sel_i(wb_sel_i),
+    .wb_dat_i(wb_dat_i),
+    .wb_adr_i(wb_adr_i),
 
-    .wbs_ack_o(wbs_ack_o),
-    .wbs_dat_o(wbs_dat_o),
+    .wb_ack_o(wb_ack_o),
+    .wb_dat_o(wb_dat_o),
 
     // csr internal signals
     .csr_data_i(fsm_to_csr_data),
     .csr_data_o(csr_to_fsm_data),
 
-    .rx_fifo_pop_i(rx_fifo_pop),
-    .tx_fifo_push_i(tx_fifo_push),
+    .rx_fifo_pop_o(rx_fifo_pop),
+    .tx_fifo_push_o(tx_fifo_push),
 
     //interupt out
     .irq_o(irq_o)
@@ -74,8 +76,8 @@ spi_controller_fsm spi_controller(
     .rst_i(wb_rst_i),
     .csr_data_i(csr_to_fsm_data),
     .csr_data_o(fsm_to_csr_data),
-    .rx_fifo_pop_o(rx_fifo_pop),
-    .tx_fifo_push_o(tx_fifo_push),
+    .rx_fifo_pop_i(rx_fifo_pop),
+    .tx_fifo_push_i(tx_fifo_push),
     .sclk_o(sclk_o),
     .cs_o(cs_o),
     .mosi_o(mosi_o),

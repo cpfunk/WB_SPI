@@ -1,0 +1,109 @@
+# ** Note: (vsim-220) '/usr/local/mentor/questasim/linux_x86_64/../questa.ini' is used as the ini file.
+# ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# vsim -voptargs="+acc" -do "set WildcardFilter [lsearch -all -inline -not -exact $WildcardFilter Memory]; log -r /*; run -all; quit -f" -do "run -all; quit" -c -lib work -l run.log testrunner 
+# Start time: 03:25:20 on Dec 10,2026
+# ** Note: (vsim-3812) Design is being optimized...
+# ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
+# ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+# ** Warning: ../../../rtl/spi_controller_fsm.sv(39): (vopt-13314) Defaulting port 'csr_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Note: (vopt-143) Recognized 1 FSM in module "spi_controller_fsm(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "shift_reg(fast)".
+# ** Warning: ../../../rtl/spi_csr.sv(23): (vopt-13314) Defaulting port 'csr_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=5.
+# //  Questa Sim-64
+# //  Version 2026.2 linux_x86_64 May 18 2026
+# //
+# // Unpublished work. Copyright 2026 Siemens
+# //
+# // This material contains trade secrets or otherwise confidential information
+# // owned by Siemens Industry Software Inc. or its affiliates (collectively,
+# // "SISW"), or its licensors. Access to and use of this information is strictly
+# // limited as set forth in the Customer's applicable agreements with SISW.
+# //
+# // This material may not be copied, distributed, or otherwise disclosed outside
+# // of the Customer's facilities without the express written permission of SISW,
+# // and may not be used in any way not expressly authorized by SISW.
+# //
+# Loading sv_std.std
+# Loading work.junit_xml(fast)
+# Loading work.svunit_pkg(fast)
+# Loading work.testrunner(fast)
+# Loading work.__testsuite(fast)
+# Loading work.spi_types(fast)
+# Loading work.wb_spi_unit_test(fast)
+# Loading work.wb_spi(fast)
+# Loading work.spi_csr(fast)
+# Loading work.spi_controller_fsm(fast)
+# Loading work.fifo(fast)
+# Loading work.shift_reg(fast)
+# set WildcardFilter [lsearch -all -inline -not -exact $WildcardFilter Memory]
+# Variable Constant Generic Parameter SpecParam Assertion Cover Endpoint ScVariable CellInternal ImmediateAssert VHDLFile
+#  log -r /*
+#  run -all
+# INFO:  [0.00 ns][__ts]: Registering Unit Test Case wb_spi_ut
+# INFO:  [0.00 ns][testrunner]: Registering Test Suite __ts
+# INFO:  [0.00 ns][__ts]: RUNNING
+# INFO:  [0.00 ns][wb_spi_ut]: RUNNING
+# INFO:  [0.00 ns][wb_spi_ut]: test_reset_values::RUNNING
+# INFO:  [455.00 ns][wb_spi_ut]: test_reset_values::PASSED
+# INFO:  [455.00 ns][wb_spi_ut]: test_mode_0::RUNNING
+# INFO:  [546.00 ns][wb_spi_ut]: [546.00 ns] Writing 0x00000001 to SPI_GCLK_R (0x00000020).
+# INFO:  [650.00 ns][wb_spi_ut]: [650.00 ns] Writing 0x00000000 to SPI_PR_R (0x0000000c).
+# INFO:  [806.00 ns][wb_spi_ut]: [806.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [962.00 ns][wb_spi_ut]: [962.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1118.00 ns][wb_spi_ut]: [1118.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1274.00 ns][wb_spi_ut]: [1274.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1430.00 ns][wb_spi_ut]: [1430.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1586.00 ns][wb_spi_ut]: [1586.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1742.00 ns][wb_spi_ut]: [1742.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1950.00 ns][wb_spi_ut]: [1950.00 ns] Writing 0x000000a1 to SPI_DATA_R (0x00000008).
+# ERROR: [2574.00 ns][wb_spi_ut]: fail_if: ((slave_data & mask) !== miso_data) [ [2574.00 ns] [MISO Data Mismatch] [Iter 0] Mode=0, Frame=8-bit, Order=MSB | Slave sent 0x004a, Master RX FIFO read 0x0000 ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:475)
+# INFO:  [2574.00 ns][wb_spi_ut]: test_mode_0::FAILED
+# INFO:  [2574.00 ns][wb_spi_ut]: test_mode_1::RUNNING
+# INFO:  [2665.00 ns][wb_spi_ut]: [2665.00 ns] Writing 0x00000001 to SPI_GCLK_R (0x00000020).
+# INFO:  [2769.00 ns][wb_spi_ut]: [2769.00 ns] Writing 0x00000000 to SPI_PR_R (0x0000000c).
+# INFO:  [2925.00 ns][wb_spi_ut]: [2925.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [3081.00 ns][wb_spi_ut]: [3081.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [3237.00 ns][wb_spi_ut]: [3237.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [3393.00 ns][wb_spi_ut]: [3393.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [3549.00 ns][wb_spi_ut]: [3549.00 ns] Writing 0x00000041 to SPI_CTRL_R (0x00000000).
+# INFO:  [3705.00 ns][wb_spi_ut]: [3705.00 ns] Writing 0x00000041 to SPI_CTRL_R (0x00000000).
+# INFO:  [3861.00 ns][wb_spi_ut]: [3861.00 ns] Writing 0x00000041 to SPI_CTRL_R (0x00000000).
+# INFO:  [4069.00 ns][wb_spi_ut]: [4069.00 ns] Writing 0x00000019 to SPI_DATA_R (0x00000008).
+# ERROR: [1708473.00 ns][wb_spi_ut]: fail_if: (1) [ [1708473.00 ns] [SPI Timeout] Timed out after 65535 cycles waiting for posedge of 'cs_o' (Mode=1, Frame=8-bit, Order=MSB, CS=0, SCLK=0) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:355)
+# INFO:  [1708473.00 ns][wb_spi_ut]: test_mode_1::FAILED
+# INFO:  [1708473.00 ns][wb_spi_ut]: test_mode_2::RUNNING
+# INFO:  [1708564.00 ns][wb_spi_ut]: [1708564.00 ns] Writing 0x00000001 to SPI_GCLK_R (0x00000020).
+# INFO:  [1708668.00 ns][wb_spi_ut]: [1708668.00 ns] Writing 0x00000000 to SPI_PR_R (0x0000000c).
+# INFO:  [1708824.00 ns][wb_spi_ut]: [1708824.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1708980.00 ns][wb_spi_ut]: [1708980.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1709136.00 ns][wb_spi_ut]: [1709136.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1709292.00 ns][wb_spi_ut]: [1709292.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1709448.00 ns][wb_spi_ut]: [1709448.00 ns] Writing 0x00000042 to SPI_CTRL_R (0x00000000).
+# INFO:  [1709604.00 ns][wb_spi_ut]: [1709604.00 ns] Writing 0x00000042 to SPI_CTRL_R (0x00000000).
+# INFO:  [1709760.00 ns][wb_spi_ut]: [1709760.00 ns] Writing 0x00000042 to SPI_CTRL_R (0x00000000).
+# INFO:  [1709968.00 ns][wb_spi_ut]: [1709968.00 ns] Writing 0x00000031 to SPI_DATA_R (0x00000008).
+# ERROR: [1710592.00 ns][wb_spi_ut]: fail_if: ((slave_data & mask) !== miso_data) [ [1710592.00 ns] [MISO Data Mismatch] [Iter 0] Mode=2, Frame=8-bit, Order=MSB | Slave sent 0x0096, Master RX FIFO read 0x0000 ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:475)
+# INFO:  [1710592.00 ns][wb_spi_ut]: test_mode_2::FAILED
+# INFO:  [1710592.00 ns][wb_spi_ut]: test_mode_3::RUNNING
+# INFO:  [1710683.00 ns][wb_spi_ut]: [1710683.00 ns] Writing 0x00000001 to SPI_GCLK_R (0x00000020).
+# INFO:  [1710787.00 ns][wb_spi_ut]: [1710787.00 ns] Writing 0x00000000 to SPI_PR_R (0x0000000c).
+# INFO:  [1710943.00 ns][wb_spi_ut]: [1710943.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1711099.00 ns][wb_spi_ut]: [1711099.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1711255.00 ns][wb_spi_ut]: [1711255.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1711411.00 ns][wb_spi_ut]: [1711411.00 ns] Writing 0x00000040 to SPI_CTRL_R (0x00000000).
+# INFO:  [1711567.00 ns][wb_spi_ut]: [1711567.00 ns] Writing 0x00000043 to SPI_CTRL_R (0x00000000).
+# INFO:  [1711723.00 ns][wb_spi_ut]: [1711723.00 ns] Writing 0x00000043 to SPI_CTRL_R (0x00000000).
+# INFO:  [1711879.00 ns][wb_spi_ut]: [1711879.00 ns] Writing 0x00000043 to SPI_CTRL_R (0x00000000).
+# INFO:  [1712087.00 ns][wb_spi_ut]: [1712087.00 ns] Writing 0x00000064 to SPI_DATA_R (0x00000008).
+# ERROR: [3416491.00 ns][wb_spi_ut]: fail_if: (1) [ [3416491.00 ns] [SPI Timeout] Timed out after 65535 cycles waiting for posedge of 'cs_o' (Mode=3, Frame=8-bit, Order=MSB, CS=0, SCLK=1) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:355)
+# INFO:  [3416491.00 ns][wb_spi_ut]: test_mode_3::FAILED
+# INFO:  [3416491.00 ns][wb_spi_ut]: FAILED (1 of 5 tests passing)
+# 
+# INFO:  [3416491.00 ns][__ts]: FAILED (0 of 1 testcases passing)
+# 
+# INFO:  [3416491.00 ns][testrunner]: FAILED (0 of 1 suites passing) [SVUnit Unreleased]
+# ** Note: $finish    : .testrunner.sv(38)
+#    Time: 3416491 ns  Iteration: 3  Instance: /testrunner
+# vsim: End time: 03:25:22 on Dec 10,2026, Elapsed time: 0:00:02
+# Errors: 0, Warnings: 5

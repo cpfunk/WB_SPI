@@ -1,0 +1,22 @@
+<testsuites>
+  <testsuite name="__ts">
+    <testcase classname="wb_spi_ut" name="test_reset_values">
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_mode_0">
+      <failure message="fail_if: ((slave_data &amp; mask) !== miso_data) [ [2574.00 ns] [MISO Data Mismatch] [Iter 0] Mode=0, Frame=8-bit, Order=MSB | Slave sent 0x004a, Master RX FIFO read 0x0000 ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:475)" type="failure">
+      </failure>
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_mode_1">
+      <failure message="fail_if: (1) [ [1708473.00 ns] [SPI Timeout] Timed out after 65535 cycles waiting for posedge of 'cs_o' (Mode=1, Frame=8-bit, Order=MSB, CS=0, SCLK=0) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:355)" type="failure">
+      </failure>
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_mode_2">
+      <failure message="fail_if: ((slave_data &amp; mask) !== miso_data) [ [1710592.00 ns] [MISO Data Mismatch] [Iter 0] Mode=2, Frame=8-bit, Order=MSB | Slave sent 0x0096, Master RX FIFO read 0x0000 ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:475)" type="failure">
+      </failure>
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_mode_3">
+      <failure message="fail_if: (1) [ [3416491.00 ns] [SPI Timeout] Timed out after 65535 cycles waiting for posedge of 'cs_o' (Mode=3, Frame=8-bit, Order=MSB, CS=0, SCLK=1) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:355)" type="failure">
+      </failure>
+    </testcase>
+  </testsuite>
+</testsuites>

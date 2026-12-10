@@ -25,6 +25,8 @@ share the rx fifo's read pointer with the tx fifo's write pointer.
 // Make sure all outputs are driven by a register!!!
 
 `include "spi_types.sv"
+`include "shift_reg.sv"
+`include "fifo.sv"
 
 `default_nettype none
 module spi_controller_fsm
@@ -32,19 +34,16 @@ module spi_controller_fsm
 #(
     parameter DATA_WIDTH = 32
 ) (
-    input  wire                     clk_i,
-    input  wire                     rst_i,
-    input  wire                     clk_en,
-    input  wire                     write_i,
-    input  wire                     read_i,
-    input  var t_spi_csr_regfile    csr_data_i,
-    output var t_spi_csr_regfile    csr_data_o,
-    input  logic                    rx_fifo_pop_i,  // assert when transmitting
-    input  logic                    tx_fifo_push_i, // assert when reading to advance FIFO
-    output reg                      sclk_o,
-    output logic                    cs_o,
-    output reg                      mosi_o,
-    input  wire                     miso_i
+    input  wire                 clk_i,
+    input  wire                 rst_i,
+    input  t_spi_csr_data       csr_data_i,
+    output t_spi_csr_data       csr_data_o,
+    input  wire                 rx_fifo_pop_i,  // assert when transmitting
+    input  wire                 tx_fifo_push_i, // assert when reading to advance FIFO
+    output reg                  sclk_o,
+    output logic                cs_o,
+    output reg                  mosi_o,
+    input  wire                 miso_i
 );
     //===================================
     // SIGNAL DECLARATIONS & ASSIGNMENTS
@@ -70,7 +69,7 @@ module spi_controller_fsm
     wire shift_reg_tx_full;
  
     wire shift_reg_rx_full;
-    reg rx_buffer_r; // buffer for MISO pin
+    reg  rx_buffer_r; // buffer for MISO pin
     
     // rx_fifo signals
     wire rx_fifo_full;
@@ -110,8 +109,8 @@ module spi_controller_fsm
     reg sclk_old;
     
     // signals for tracking sclk_o leading and trailing edges
-    wire sclk_posedge = !sclk_old && sclk_o; // positive edge
-    wire sclk_negedge = sclk_old && !sclk_o; // negative edge
+    wire  sclk_posedge = !sclk_old && sclk_o; // positive edge
+    wire  sclk_negedge = sclk_old && !sclk_o; // negative edge
     logic sample_data_edge;
     logic shift_data_edge;
     
@@ -124,7 +123,7 @@ module spi_controller_fsm
     wire transmitting = !cs_o;
     
     // clock gating signal
-    logic clk_en = csr_data_i.gclk.en;
+    wire clk_en = csr_data_i.gclk.en;
 
     /*///////////////////////////
     signals for spi state machine
@@ -161,7 +160,7 @@ module spi_controller_fsm
         csr_data_o.status.rx_empty  = rx_fifo_empty;
         csr_data_o.status.tx_full   = tx_fifo_full;
         csr_data_o.status.tx_empty  = tx_fifo_empty;
-        csr_data_o.status.busy      = shift_reg_busy;
+        csr_data_o.status.busy      = shift_reg_busy || !tx_fifo_empty;
         
         // data register output
         csr_data_o.data.data        = rx_fifo_data_out;
@@ -182,9 +181,9 @@ module spi_controller_fsm
     ) rx_fifo (
         .clk_i(clk_i),
         .rst_i(rst_i),
-        .clk_en(clk_en),
-        .read_pulse_i(read_i),
-        .write_pulse_i(read_shift_reg),
+        .en_i(clk_en),
+        .pop_pulse_i(rx_fifo_pop_i),
+        .push_pulse_i(read_shift_reg),
         .data_i(rx_fifo_data_in),
         .data_o(rx_fifo_data_out),
         .full_o(rx_fifo_full),
@@ -198,9 +197,9 @@ module spi_controller_fsm
     ) tx_fifo (
         .clk_i(clk_i),
         .rst_i(rst_i),
-        .clk_en(clk_en),
-        .read_pulse_i(load_shift_reg),
-        .write_pulse_i(write_i),
+        .en_i(clk_en),
+        .pop_pulse_i(load_shift_reg),
+        .push_pulse_i(tx_fifo_push_i),
         .data_i(tx_fifo_data_in),
         .data_o(tx_fifo_data_out),
         .full_o(tx_fifo_full),
@@ -213,7 +212,7 @@ module spi_controller_fsm
     ) shift_reg (
         .clk_i(clk_i),
         .rst_i(rst_i),
-        .clk_en(clk_en),
+        .en_i(clk_en),
         .data_i(tx_fifo_data_out),
         .load_i(load_shift_reg),
         .read_i(read_shift_reg),
@@ -245,8 +244,9 @@ module spi_controller_fsm
     //==============
 
     reg [15:0] sclk_counter;
+    wire prescale =  (csr_data_i.prescale.prescale + 1) << 1; // prescale always 2*(prescale + 1)
 
-    wire spi_tick = transmitting && (sclk_counter == csr_data_i.prescale.prescale);
+    wire spi_tick = transmitting && (sclk_counter == prescale);
 
     always @(posedge clk_i) begin
         if (rst_i) begin
@@ -343,11 +343,12 @@ module spi_controller_fsm
             state_r  <= STATE_IDLE;
             sclk_o      <= '0;
             cs_o        <= '1;
+            eot         <= '0;
         end
         else if (clk_en) begin
             case(state_r)
                 STATE_IDLE: begin
-                    if (!shift_empty) begin
+                    if (load_shift_reg) begin
                         set_next_state(STATE_CPOL);
                     end
                 end

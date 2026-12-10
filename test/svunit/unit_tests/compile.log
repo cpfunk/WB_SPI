@@ -1,0 +1,43 @@
+QuestaSim-64 vlog 2026.2 Compiler 2026.05 May 18 2026
+Start time: 03:25:20 on Dec 10,2026
+vlog -l compile.log -f .svunit.f 
+** Warning: (vlog-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+-- Compiling package junit_xml
+-- Compiling package svunit_pkg
+-- Importing package junit_xml
+-- Compiling package spi_types
+-- Compiling package spi_types
+** Warning: ** while parsing file included at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv(69)
+** while parsing file included at ../../../rtl/wb_spi.sv(1)
+** at ../../../rtl/spi_types.sv(1): (vlog-2275) Existing package 'spi_types' at line 1 will be overwritten.
+-- Compiling package spi_types
+** Warning: ** while parsing file included at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv(69)
+** while parsing file included at ../../../rtl/wb_spi.sv(2)
+** while parsing file included at ../../../rtl/spi_controller_fsm.sv(27)
+** at ../../../rtl/spi_types.sv(1): (vlog-2275) Existing package 'spi_types' at line 1 will be overwritten.
+-- Compiling module shift_reg
+-- Compiling module fifo
+-- Compiling module spi_controller_fsm
+-- Importing package spi_types
+** Warning: ** while parsing file included at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv(69)
+** while parsing file included at ../../../rtl/wb_spi.sv(2)
+** at ../../../rtl/spi_controller_fsm.sv(39): (vlog-13314) Defaulting port 'csr_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+-- Compiling package spi_types
+** Warning: ** while parsing file included at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv(69)
+** while parsing file included at ../../../rtl/wb_spi.sv(3)
+** while parsing file included at ../../../rtl/spi_csr.sv(1)
+** at ../../../rtl/spi_types.sv(1): (vlog-2275) Existing package 'spi_types' at line 1 will be overwritten.
+-- Compiling module spi_csr
+** Warning: ** while parsing file included at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv(69)
+** while parsing file included at ../../../rtl/wb_spi.sv(3)
+** at ../../../rtl/spi_csr.sv(23): (vlog-13314) Defaulting port 'csr_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+-- Compiling module wb_spi
+-- Compiling module wb_spi_unit_test
+-- Importing package svunit_pkg
+-- Compiling module __testsuite
+-- Compiling module testrunner
+
+Top level modules:
+	testrunner
+vlog: End time: 03:25:20 on Dec 10,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 6
