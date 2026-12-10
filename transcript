@@ -125,3 +125,5 @@ add wave -position insertpoint  \
 vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/pop_pulse_i
 add wave -position insertpoint  \
 vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/push_pulse_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/en_i

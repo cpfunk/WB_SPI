@@ -29,11 +29,11 @@ module fifo
     // read pointer control
     always @(posedge clk_i) begin
         if (rst_i) begin
-            read_ptr_r    <= '0;
+            read_ptr_r      <= '0;
         end
         else if (en_i) begin
             if (pop_pulse_i && !empty_o) begin
-                read_ptr_r      <= read_ptr_r + 1; 
+                read_ptr_r  <= read_ptr_r + 1;
             end
         end
     end
@@ -43,8 +43,10 @@ module fifo
         if (rst_i) begin
             write_ptr_r     <= '0;
         end
-        else if (en_i && push_pulse_i && !full_o) begin
-            write_ptr_r     <= next_write_pointer;
+        else if (en_i) begin
+            if (push_pulse_i && !full_o) begin
+                write_ptr_r     <= next_write_pointer;
+            end
         end
     end
 
