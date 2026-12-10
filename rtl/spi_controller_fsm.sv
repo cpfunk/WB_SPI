@@ -141,7 +141,7 @@ module spi_controller_fsm
     signals for chip select
     /////////////////////*/
     wire cs_manual_sel  = csr_data_i.ctrl.cs_manual;
-    wire cs_manual      = csr_data_i.ctrl.cs_out;
+    wire cs_manual      = !csr_data_i.ctrl.cs_out;
     reg  cs_auto;
 
     reg  transmitting_old;
@@ -330,19 +330,18 @@ module spi_controller_fsm
                     state_r     <= STATE_CPOL;
                     sclk_o      <= cpol;
                     cs_auto     <= '0;
-                    eot         <= '1;
                 end
                 STATE_CPOL_INV: begin
                     state_r     <= STATE_CPOL_INV;
                     sclk_o      <= ~cpol;
                     cs_auto     <= '0;
-                    eot         <= '0;
                 end
                 default: begin // STATE_IDLE
                     state_r     <= STATE_IDLE;
                     sclk_o      <= cpol;
+                    // when shift register unloading is disabled, then don't allow cs to go low
+                    // otherwise cs should go low whenever the shift register is not empty
                     cs_auto     <= (load_shift_reg_en) ? tx_fifo_empty : '1;
-                    eot         <= tx_fifo_empty;
                 end
             endcase
     endtask
@@ -361,6 +360,9 @@ module spi_controller_fsm
         else if (clk_en) begin
             case(state_r)
                 STATE_IDLE: begin
+                    
+                    eot <= '0;
+
                     if (load_shift_reg) begin
                         set_next_state(STATE_CPOL);
                     end
@@ -372,6 +374,7 @@ module spi_controller_fsm
                     if (spi_tick) begin
                         if (!shift_reg_busy) begin
                             set_next_state(STATE_IDLE);
+                            eot <= '1; // single pulse after transaction complete
                         end 
                         else begin
                             set_next_state(STATE_CPOL_INV);

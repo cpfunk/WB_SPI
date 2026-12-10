@@ -185,3 +185,49 @@ vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/cs_manual
 add wave -position insertpoint  \
 vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/cs_auto
 find drivers -source -time {2057.44 us} -cause vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/clk_en
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_ctrl_r.enable
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/offset
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/state_r
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/offset
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_ic_r
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_ic_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/ris
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_ris_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/csr_data_i.ris.eot
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_ic_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/load_shift_reg_en
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/offset
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_ctrl_r.enable

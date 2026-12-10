@@ -25,12 +25,10 @@
       </failure>
     </testcase>
     <testcase classname="wb_spi_comprehensive_ut" name="test_manual_cs_control">
-      <failure message="fail_if: (cs_o !== 1'b0) [ [5468281.00 ns] [Manual CS] Expected cs_o == 0 when cs_manual=1 and cs_out=1 ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv line:994)" type="failure">
+      <failure message="fail_if: (1) [ [7173569.00 ns] [SPI Timeout] Timed out after 65535 cycles waiting for posedge of 'sclk_o' (Mode=1, Frame=8-bit, Order=MSB, CS=0, SCLK=0) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv line:433)" type="failure">
       </failure>
     </testcase>
     <testcase classname="wb_spi_comprehensive_ut" name="test_interrupts_and_clear">
-      <failure message="fail_if: (ris_reg.eot !== 1'b0) [ [5471596.00 ns] [IRQ W1C] RIS.eot failed to clear after writing SPI_IC_R.eot=1 (RIS=0x0000000d) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv line:1078)" type="failure">
-      </failure>
     </testcase>
     <testcase classname="wb_spi_comprehensive_ut" name="test_mid_frame_reset">
     </testcase>

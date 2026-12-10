@@ -251,7 +251,7 @@ module spi_csr
     // INTERRUPT LOGIC
     //=================
 
-    wire [31:0] ris = csr_data_i.ris & ~spi_ic_r;
+    wire [31:0] ris = (spi_ris_r | csr_data_i.ris) & ~spi_ic_r;
 
     //clocked interrupt registers
     always @(posedge wb_clk_i) begin
