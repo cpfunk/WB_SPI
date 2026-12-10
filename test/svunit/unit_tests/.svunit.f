@@ -1,0 +1,9 @@
++incdir+/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/unit_tests
++incdir+/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml
+/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/junit_xml.sv
++incdir+/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base
+/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_pkg.sv
+/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv
++incdir+/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/unit_tests/.
+.__testsuite.sv
+.testrunner.sv

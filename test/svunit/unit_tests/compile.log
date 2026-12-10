@@ -1,0 +1,19 @@
+QuestaSim-64 vlog 2026.2 Compiler 2026.05 May 18 2026
+Start time: 08:35:06 on Dec 10,2026
+vlog -l compile.log -f .svunit.f 
+** Warning: (vlog-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
+-- Compiling package junit_xml
+-- Compiling package svunit_pkg
+-- Importing package junit_xml
+-- Compiling package spi_types
+-- Compiling module wb_spi
+-- Importing package spi_types
+-- Compiling module wb_spi_unit_test
+-- Importing package svunit_pkg
+-- Compiling module __testsuite
+-- Compiling module testrunner
+
+Top level modules:
+	testrunner
+vlog: End time: 08:35:06 on Dec 10,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 1

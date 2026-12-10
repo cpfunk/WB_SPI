@@ -1,0 +1,216 @@
+m255
+K4
+z2
+!s11f vlog 2026.2 2026.05, May 18 2026
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 d/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/unit_tests
+v__testsuite
+Z1 2/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/junit_xml.sv|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_pkg.sv|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv|.__testsuite.sv|.testrunner.sv
+Z2 DXx6 sv_std 3 std 0 22 @5XbY]_OacJl=`ToSm<M^0
+Z3 DXx4 work 9 junit_xml 0 22 n971mMDeg>l1KzN:HL:LD1
+Z4 DXx4 work 10 svunit_pkg 0 22 aiLVRoGPDOVPQ3ndjzC0H3
+Z5 !s110 1796913306
+!i10b 1
+!s100 S2Mo0aZo_k@j<06oO=e1]0
+IThdaUl9Pl:d0<=0BiFH9b1
+S1
+R0
+Z6 w1796913306
+8.__testsuite.sv
+F.__testsuite.sv
+!i122 0
+L0 1 35
+Z7 VDg1SIo80bB@j0V0VzS_@n1
+Z8 OL;L;2026.2;84
+r1
+!s85 0
+31
+Z9 !s108 1796913306.000000
+!s107 ../../../rtl/wb_spi.sv|../../../rtl/spi_types.sv|../svunit/svunit_base/svunit_defines.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_filter.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_filter_for_single_pattern.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_testrunner.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_testsuite.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_testcase.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_test.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_base.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_string_utils.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_types.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_globals.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_internal_defines.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_version_defines.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_defines.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/TestSuite.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/TestCase.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/XmlElement.svh|.testrunner.sv|.__testsuite.sv|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_pkg.sv|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/junit_xml.sv|
+Z10 !s90 -l|compile.log|-f|.svunit.f|
+!i113 0
+Z11 o-L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+Z12 !s92 +incdir+/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/unit_tests +incdir+/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml +incdir+/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base +incdir+/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/unit_tests/. -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+Z13 tCvgOpt 0
+n@__testsuite
+Xjunit_xml
+R1
+R2
+R5
+!i10b 1
+!s100 3bQ[?XFOmMR]g7AogC6dO1
+In971mMDeg>l1KzN:HL:LD1
+S1
+R0
+Z14 w1796912049
+8/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/junit_xml.sv
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/junit_xml.sv
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/XmlElement.svh
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/TestCase.svh
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/TestSuite.svh
+!i122 0
+L0 19 0
+Vn971mMDeg>l1KzN:HL:LD1
+R8
+r1
+!s85 0
+31
+R9
+Z15 !s107 ../../../rtl/wb_spi.sv|../../../rtl/spi_types.sv|../svunit/svunit_base/svunit_defines.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_filter.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_filter_for_single_pattern.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_testrunner.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_testsuite.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_testcase.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_test.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_base.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_string_utils.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_types.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_globals.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_internal_defines.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_version_defines.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_defines.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/TestSuite.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/TestCase.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/XmlElement.svh|.testrunner.sv|.__testsuite.sv|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_pkg.sv|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/junit_xml.sv|
+R10
+!i113 0
+R11
+R12
+R13
+Xspi_types
+R1
+R2
+R5
+!i10b 1
+!s100 H796:PWJD`G2cVY`HdhCG3
+Io[G`<[eGkY2_hA1adC2=k0
+S1
+R0
+w1796692501
+8../../../rtl/spi_types.sv
+F../../../rtl/spi_types.sv
+!i122 0
+L0 1 0
+Vo[G`<[eGkY2_hA1adC2=k0
+R8
+r1
+!s85 0
+31
+R9
+R15
+R10
+!i113 0
+R11
+R12
+R13
+Xsvunit_pkg
+R1
+R2
+R3
+R5
+!i10b 1
+!s100 UHI1_YJDMa1iATEHA[B:e1
+IaiLVRoGPDOVPQ3ndjzC0H3
+S1
+R0
+R14
+8/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_pkg.sv
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_pkg.sv
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_globals.svh
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_types.svh
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_string_utils.svh
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_base.svh
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_test.svh
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_testcase.svh
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_testsuite.svh
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_testrunner.svh
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_filter_for_single_pattern.svh
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_filter.svh
+!i122 0
+L0 23 0
+VaiLVRoGPDOVPQ3ndjzC0H3
+R8
+r1
+!s85 0
+31
+R9
+R15
+R10
+!i113 0
+R11
+R12
+R13
+vtestrunner
+R1
+R2
+R3
+R4
+R5
+!i10b 1
+!s100 ;[U6]N?E0Q?f=0k?T9k4E0
+I>fIkbV<aIj`W_cn5K7@kG2
+S1
+R0
+R6
+8.testrunner.sv
+F.testrunner.sv
+!i122 0
+L0 2 60
+R7
+R8
+r1
+!s85 0
+31
+R9
+R15
+R10
+!i113 0
+R11
+R12
+R13
+vwb_spi
+R1
+R2
+Z16 DXx4 work 9 spi_types 0 22 o[G`<[eGkY2_hA1adC2=k0
+R5
+!i10b 1
+!s100 QMz`]_DMG8KUVSb5lX3Fn2
+Ih9Q4d`W30@?F73EFzOfk]2
+S1
+R0
+w1796913301
+8../../../rtl/wb_spi.sv
+F../../../rtl/wb_spi.sv
+!i122 0
+L0 1 96
+R7
+R8
+r1
+!s85 0
+31
+R9
+R15
+R10
+!i113 0
+R11
+R12
+R13
+vwb_spi_unit_test
+R1
+R2
+R3
+R4
+R16
+R5
+!i10b 1
+!s100 2LT<lK_77ldX]lHfl]41b2
+IW:kazF=3>S>l1AIN1`kfz2
+S1
+R0
+R14
+8/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv
+F/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv
+!i122 0
+L0 64 544
+R7
+R8
+r1
+!s85 0
+31
+R9
+R15
+R10
+!i113 0
+R11
+R12
+R13
