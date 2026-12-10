@@ -18,22 +18,22 @@ module shift_reg
     output reg                      tx_full_o,
     output reg                      rx_full_o,
     output reg                      empty_o,
-    
+
     // rx and tx pins -> note: the rx pin is unbuffered -> should be buffered to provide reliable transmission
     input wire                      rx_i,
     output reg                      tx_o
 );
     localparam MAX_FRAME_SIZE = 16;
-    
+
     // shift register states
-    localparam [3:0] STATE_IDLE    = 4'd0;
+    localparam [3:0] STATE_IDLE     = 4'd0;
     localparam [3:0] STATE_TX_FULL  = 4'd1;
     localparam [3:0] STATE_SHIFTING = 4'd2;
     localparam [3:0] STATE_RX_FULL  = 4'd3;
 
     wire [$clog2(MAX_FRAME_SIZE)-1:0] frame_size;
     wire                        last_shift_pulse;
-    
+
     // lsb and msb shift out ordering
     localparam SHIFT_MSB_FIRST = 1'b0;
     localparam SHIFT_LSB_FIRST = 1'b1;
@@ -48,7 +48,9 @@ module shift_reg
 
     // this mux is used to select between 16-bit and 8-bit dataframes
     logic [$clog2(MAX_FRAME_SIZE)-1:0] shift_ptr_end;
-    
+
+    wire shift_end = (shift_ptr == shift_ptr_end);
+
     // start at 0 only when shifting least significant bits out first
     logic [$clog2(MAX_FRAME_SIZE)-1:0] shift_ptr_start_val;
 
@@ -78,7 +80,7 @@ module shift_reg
     // shift register unloading (16-bit output)
     assign data_o = (frame_size_sel_i) ? shift_r : {8'b0, shift_r[(MAX_FRAME_SIZE/2)-1:0]};
 
-    assign last_shift_pulse = (shift_ptr == shift_ptr_end) && shift_in_i;
+    assign last_shift_pulse = shift_end && shift_in_i;
 
     //==================================
     // STATE MACHINE FOR SHIFT REGISTER
@@ -92,7 +94,7 @@ module shift_reg
                     tx_full_o   <= 1;
                     empty_o     <= 0;
                     rx_full_o   <= 0;
-                    busy_o      <= 0;
+                    busy_o      <= 1;
                 end
                 STATE_SHIFTING: begin
                     state       <= STATE_SHIFTING;
@@ -153,7 +155,7 @@ module shift_reg
             endcase
         end
     end
-    
+
     //=====================
     // SHIFT POINTER LOGIC
     //=====================
@@ -182,7 +184,7 @@ module shift_reg
 
             case (state)
                 STATE_TX_FULL, STATE_SHIFTING: begin
-                    if (shift_in_i) begin
+                    if (shift_in_i && !shift_end) begin
                         shift_ptr <= (order_i) ? shift_ptr + 1 : shift_ptr - 1;
                     end                    
                 end
@@ -209,3 +211,4 @@ module shift_reg
 
 endmodule
 `default_nettype wire
+ 

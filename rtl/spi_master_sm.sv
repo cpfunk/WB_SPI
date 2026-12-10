@@ -1,5 +1,6 @@
 // main spi controller state machine
-
+`include "shift_reg.sv"
+`include "fifo.sv"
 /*//////////////////////////////////////////////////////////////////////////////////////////////
 FIXME:  Because load_shift_reg = !tx_fifo_empty && shift_empty, confirm in waveforms that
         shift_empty deasserts on the very next clock edge after load_i is sampled.
@@ -144,7 +145,7 @@ module spi_master_sm
         csr_data_o.status.rx_empty  = rx_fifo_empty;
         csr_data_o.status.tx_full   = tx_fifo_full;
         csr_data_o.status.tx_empty  = tx_fifo_empty;
-        csr_data_o.status.busy      = shift_reg_busy;
+        csr_data_o.status.busy      = shift_reg_busy | !tx_fifo_empty;
         csr_data_o.data.data        = rx_fifo_data_out;
     end
     
@@ -176,7 +177,7 @@ module spi_master_sm
         .rst_i(rst_i),
         .en_i(en_i),
         .data_i(tx_fifo_data_in),
-        .pop_pulse_i(load_shift_reg),
+        .pop_pulse_i(load_shift_reg), 
         .data_o(tx_fifo_data_out),
         .push_pulse_i(write_i),
         .full_o(tx_fifo_full),
@@ -320,7 +321,7 @@ module spi_master_sm
         else if (en_i) begin
             case(state_r)
                 STATE_IDLE: begin
-                    if (!shift_empty) begin
+                    if (load_shift_reg) begin
                         set_next_state(STATE_CPOL);
                     end
                 end

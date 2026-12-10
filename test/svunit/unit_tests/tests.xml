@@ -1,0 +1,14 @@
+<testsuites>
+  <testsuite name="__ts">
+    <testcase classname="wb_spi_ut" name="test_reset_values">
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_mode_0">
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_mode_1">
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_mode_2">
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_mode_3">
+    </testcase>
+  </testsuite>
+</testsuites>
