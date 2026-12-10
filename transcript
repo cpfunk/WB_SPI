@@ -107,3 +107,21 @@ do wb_spi_svunit_comprehensive.do
 # Dataset "vsim" closed.
 # ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
 # .main_pane.wave.interior.cs.body.pw.wf
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/read_ptr_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/write_ptr_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/empty_o
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/tx_fifo/clk_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/tx_fifo/empty_o
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/tx_fifo/fifo_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/fifo_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/pop_pulse_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/push_pulse_i
