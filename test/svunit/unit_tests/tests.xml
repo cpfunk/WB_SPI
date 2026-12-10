@@ -1,22 +1,38 @@
 <testsuites>
   <testsuite name="__ts">
     <testcase classname="wb_spi_ut" name="test_reset_values">
+      <failure message="fail_if: (1) [ [13.00 ns] [X/Z Violation] One or more DUT outputs became X/Z outside reset ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:149)" type="failure">
+      </failure>
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_ro_registers">
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_gclk_and_enable_gating">
+      <failure message="fail_if: (1) [ [1706159.00 ns] [SPI Timeout] Timed out after 65535 cycles waiting for negedge of 'cs_o' (Mode=0, Frame=8-bit, Order=MSB, CS=1, SCLK=0) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:386)" type="failure">
+      </failure>
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_prescaler_dividers">
     </testcase>
     <testcase classname="wb_spi_ut" name="test_mode_0">
-      <failure message="fail_if: ((slave_data &amp; mask) !== miso_data) [ [2574.00 ns] [MISO Data Mismatch] [Iter 0] Mode=0, Frame=8-bit, Order=MSB | Slave sent 0x004a, Master RX FIFO read 0x0000 ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:475)" type="failure">
-      </failure>
     </testcase>
     <testcase classname="wb_spi_ut" name="test_mode_1">
-      <failure message="fail_if: (1) [ [1708473.00 ns] [SPI Timeout] Timed out after 65535 cycles waiting for posedge of 'cs_o' (Mode=1, Frame=8-bit, Order=MSB, CS=0, SCLK=0) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:355)" type="failure">
-      </failure>
     </testcase>
     <testcase classname="wb_spi_ut" name="test_mode_2">
-      <failure message="fail_if: ((slave_data &amp; mask) !== miso_data) [ [1710592.00 ns] [MISO Data Mismatch] [Iter 0] Mode=2, Frame=8-bit, Order=MSB | Slave sent 0x0096, Master RX FIFO read 0x0000 ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:475)" type="failure">
-      </failure>
     </testcase>
     <testcase classname="wb_spi_ut" name="test_mode_3">
-      <failure message="fail_if: (1) [ [3416491.00 ns] [SPI Timeout] Timed out after 65535 cycles waiting for posedge of 'cs_o' (Mode=3, Frame=8-bit, Order=MSB, CS=0, SCLK=1) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:355)" type="failure">
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_fifo_burst_and_flags">
+      <failure message="fail_if: (fifo_depth == 0 || fifo_depth == 64) [ [3743337.00 ns] [FIFO Depth Error] Unexpected detected TX FIFO depth: 64 ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:783)" type="failure">
       </failure>
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_manual_cs_control">
+      <failure message="fail_if: (cs_o !== 1'b0) [ [3744780.00 ns] [Manual CS] Expected cs_o == 0 when cs_manual=1 and cs_out=1 ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:841)" type="failure">
+      </failure>
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_interrupts_and_clear">
+      <failure message="fail_if: (ris_reg.eot !== 1'b0) [ [3747783.00 ns] [IRQ W1C] RIS.eot failed to clear after writing SPI_IC_R.eot=1 (RIS=0x0000000d) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv line:922)" type="failure">
+      </failure>
+    </testcase>
+    <testcase classname="wb_spi_ut" name="test_mid_frame_reset">
     </testcase>
   </testsuite>
 </testsuites>

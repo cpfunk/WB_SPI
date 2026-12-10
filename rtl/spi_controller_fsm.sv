@@ -41,7 +41,7 @@ module spi_controller_fsm
     input  wire                 rx_fifo_pop_i,  // assert when transmitting
     input  wire                 tx_fifo_push_i, // assert when reading to advance FIFO
     output reg                  sclk_o,
-    output logic                cs_o,
+    output wire                 cs_o,
     output reg                  mosi_o,
     input  wire                 miso_i
 );
@@ -133,6 +133,13 @@ module spi_controller_fsm
 
     wire cpol = csr_data_i.ctrl.mode[1];
     wire cpha = csr_data_i.ctrl.mode[0];
+
+    /*/////////////////////
+    signals for chip select
+    /////////////////////*/
+    wire cs_manual_sel  = csr_data_i.ctrl.cs_manual;
+    wire cs_manual      = csr_data_i.ctrl.cs_out;
+    reg  cs_auto;
 
     reg  transmitting_old;
     wire transmit_start_pulse;
@@ -243,8 +250,8 @@ module spi_controller_fsm
     // SCLK COUNTER
     //==============
 
-    reg [15:0] sclk_counter;
-    wire prescale =  (csr_data_i.prescale.prescale + 1) << 1; // prescale always 2*(prescale + 1)
+    reg  [15:0] sclk_counter;
+    wire [15:0] prescale =  (csr_data_i.prescale.prescale + 1) << 1; // prescale always 2*(prescale + 1)
 
     wire spi_tick = transmitting && (sclk_counter == prescale);
 
@@ -319,30 +326,33 @@ module spi_controller_fsm
                 STATE_CPOL: begin
                     state_r     <= STATE_CPOL;
                     sclk_o      <= cpol;
-                    cs_o        <= '0;
+                    cs_auto     <= '0;
                     eot         <= '1;
                 end
                 STATE_CPOL_INV: begin
                     state_r     <= STATE_CPOL_INV;
                     sclk_o      <= ~cpol;
-                    cs_o        <= '0;
+                    cs_auto     <= '0;
                     eot         <= '0;
                 end
                 default: begin // STATE_IDLE
                     state_r     <= STATE_IDLE;
                     sclk_o      <= cpol;
-                    cs_o        <= '1;
+                    cs_auto     <= '1;
                     eot         <= tx_fifo_empty;
                 end
             endcase
     endtask
 
+    // chip select assignment
+    assign cs_o = (cs_manual_sel) ? cs_manual : cs_auto;
+
     // assigned output to dff to prevent glitching 
     always @(posedge clk_i) begin
         if (rst_i) begin
-            state_r  <= STATE_IDLE;
+            state_r     <= STATE_IDLE;
             sclk_o      <= '0;
-            cs_o        <= '1;
+            cs_auto     <= '1;
             eot         <= '0;
         end
         else if (clk_en) begin
@@ -351,10 +361,13 @@ module spi_controller_fsm
                     if (load_shift_reg) begin
                         set_next_state(STATE_CPOL);
                     end
+                    else begin
+                        set_next_state(STATE_IDLE);
+                    end
                 end
                 STATE_CPOL: begin
                     if (spi_tick) begin
-                        if (shift_reg_rx_full) begin
+                        if (!shift_reg_busy) begin
                             set_next_state(STATE_IDLE);
                         end 
                         else begin

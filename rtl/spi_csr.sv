@@ -28,7 +28,7 @@ module spi_csr
     output logic            tx_fifo_push_o,
 
     //interupt logic
-    output logic            irq_o
+    output wire             irq_o
 );
 
     //==================
@@ -77,6 +77,9 @@ module spi_csr
 
     // clock gating signal
     wire en         = spi_gclk_r.en;
+
+    // rx fifo not empty signal
+    wire rxne       = csr_data_i.ris.rxne;
     
     always @(*) begin
         // only ack if the register
@@ -165,11 +168,15 @@ module spi_csr
     // combinatorical block for data and interrupt clear writes
     always @(*) begin
         csr_data_o.ctrl     = spi_ctrl_r;
+        csr_data_o.data     = '0;
         csr_data_o.prescale = spi_pr_r;
         csr_data_o.gclk     = spi_gclk_r;
-        
+        csr_data_o.im       = '0;
+        csr_data_o.ris      = '0;
+        csr_data_o.mis      = '0;
+        csr_data_o.ic       = '0;
+
         tx_fifo_push_o      = '0;
-        csr_data_o.data     = '0;
         spi_ic_r            = '0;
 
         if (wb_we_i && wb_ack_o)begin
@@ -207,7 +214,7 @@ module spi_csr
                 end
                 SPI_DATA_R: begin
                     // data register
-                    if (!csr_data_i.ris.rxne) begin // only read when not empty
+                    if (rxne) begin // only read when not empty
                         wb_dat_o = csr_data_i.data;
                         rx_fifo_pop_o   = '1;
                     end
@@ -256,7 +263,9 @@ module spi_csr
             spi_ris_r   <= ris;
             spi_mis_r   <= ris & spi_im_r;
         end
-    end    
+    end
+
+    assign irq_o = |(ris & spi_im_r);
     
 endmodule
 `default_nettype wire

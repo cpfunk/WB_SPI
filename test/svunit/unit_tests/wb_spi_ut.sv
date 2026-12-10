@@ -448,13 +448,14 @@ module wb_spi_unit_test;
     end
   endtask
 
+  // moved outside for debugging purposes
+  reg [15:0] miso_data;
+  reg [15:0] mosi_data;
   task automatic spi_transmit(
       input [15:0] master_data,
       input [15:0] slave_data,
       input int    iter = -1
   );
-    reg [15:0] mosi_data;
-    reg [15:0] miso_data;
     reg [15:0] mask;
     string     iter_str;
     begin
