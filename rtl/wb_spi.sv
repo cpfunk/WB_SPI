@@ -1,3 +1,6 @@
+`include "spi_master_sm.sv"
+`include "spi_wb_config_reg.sv"
+ 
 module wb_spi
 import spi_types::*;
 (

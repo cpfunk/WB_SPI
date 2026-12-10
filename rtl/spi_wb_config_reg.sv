@@ -78,7 +78,7 @@ module spi_wb_config_reg
 
     assign data_selected = wbs_sel_i[0] || wbs_sel_i[1]; //Reg has 32 bits but FIFO is only 16 --> must select byte 0 or 1
     //whether the processor can write or read depends on the FIFO status
-    assign blocked = (offset == ADDR_DATA) && !data_selected &&
+    assign blocked = (offset == ADDR_DATA) && data_selected &&
                  ((wbs_we_i && tx_full_i) || //Write but the Tx fifo is full
                  (!wbs_we_i && rx_empty_i)); //Read but rx is empty
 
@@ -183,29 +183,35 @@ module spi_wb_config_reg
     end
     assign irq_o = mis_r.rxne || mis_r.txe  || mis_r.txf  || mis_r.eot;
     always @(*) begin
-        data_read = '0;
-
-        if (!rx_empty_i) begin
+        //data_read = '0;
+        if (wbs_we_i && wbs_ack_o && (offset == ADDR_DATA))begin 
+             if (wbs_sel_i[0]) begin
+                data_read[7:0] = wbs_dat_i[7:0];
+            end
+            if (wbs_sel_i[1]) begin
+                data_read[15:8] = wbs_dat_i[15:8];
+            end
+        end
+        else if (!rx_empty_i) begin
             data_read.data = rx_data_i;
         end
     end
     always @(*) begin
             data_r = '0;
-
             if (wbs_we_i && wbs_ack_o && (offset == ADDR_DATA)) begin
                 if (wbs_sel_i[0]) begin
-                    data_r[7:0] <= wbs_dat_i[7:0];
+                    data_r[7:0] = wbs_dat_i[7:0];
                 end
                 if (wbs_sel_i[1]) begin
-                    data_r[15:8] <= wbs_dat_i[15:8];
+                    data_r[15:8] = wbs_dat_i[15:8];
                 end
             end
             else begin
                  if (wbs_sel_i[0]) begin
-                    data_r[7:0] <= data_read[7:0];
+                    data_r[7:0] = data_read[7:0];
                 end
                 if (wbs_sel_i[1]) begin
-                    data_r[15:8] <= data_read[15:8];
+                    data_r[15:8] = data_read[15:8];
                 end
             end
     end

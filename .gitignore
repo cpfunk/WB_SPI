@@ -1,3 +1,14 @@
 /rtl/**
 !/rtl/**/
 !/rtl/**/*.sv
+
+/syn/fv/**
+!/syn/scripts/**
+
+/test/**
+
+/libdir/**
+
+/scripts/**
+
+
