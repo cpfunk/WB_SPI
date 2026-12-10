@@ -1,9 +1,0 @@
-BEGIN 1:wb_spi_unit_test:fast:work
-    svunit_ut :  1:__testsuite:fast:work
-END 
-BEGIN 1:__testsuite:fast:work
-    svunit_ts :  1:testrunner:fast:work
-END 
-BEGIN 1:fifo:fast__1:work
-    fifo_r :  1:wb_spi_unit_test:fast:work
-END 
