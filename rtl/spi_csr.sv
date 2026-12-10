@@ -107,13 +107,13 @@ module spi_csr
     // main register reset and write operations
     always @(posedge wb_clk_i) begin
         if (wb_rst_i) begin
-            spi_ctrl_r  <= '0;
+            spi_ctrl_r  <= 'h40; // enable bit on by default
             spi_pr_r    <= '0;
             spi_gclk_r  <= '0;
             spi_im_r    <= '0;
         end
         else begin
-            if (wb_we_i && wb_ack_o)begin
+            if (wb_we_i)begin
                 case(offset)
                     SPI_CTRL_R: begin
                         // control register
@@ -202,7 +202,7 @@ module spi_csr
         wb_dat_o = '0;
         rx_fifo_pop_o = '0;
 
-        if (!wb_we_i)begin
+        if (!wb_we_i) begin
             case(offset)
                 SPI_CTRL_R: begin
                     // control register

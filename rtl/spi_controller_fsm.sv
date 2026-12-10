@@ -92,7 +92,8 @@ module spi_controller_fsm
     // assert load_shift_reg when there are unsent frames
     // in the fifo and the shift reg tx is empty
     wire unsent_frames = !tx_fifo_empty;
-    wire load_shift_reg = unsent_frames && shift_empty;
+    wire load_shift_reg_en  = csr_data_i.ctrl.enable;
+    wire load_shift_reg = unsent_frames && shift_empty && load_shift_reg_en;
 
     /*//////////////////////////////////////////////////////
     rx fifo loading/shift register unloading control signal
@@ -123,7 +124,7 @@ module spi_controller_fsm
     wire transmitting = !cs_o;
     
     // clock gating signal
-    wire clk_en = csr_data_i.gclk.en;
+    wire clk_en             = csr_data_i.gclk.en;
 
     /*///////////////////////////
     signals for spi state machine

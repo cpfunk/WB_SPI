@@ -27,3 +27,83 @@ ls
 # wb_spi_svunit.do
 # wb_spi_unit_test-base.sv
 # work
+do wb_spi_svunit.do
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+# ** Error: (vish-4014) No objects found matching '/testrunner/__ts/wb_spi_ut/dut/csr/wb_we_i'.
+# Error in macro ./wb_spi_svunit.do line 7
+# (vish-4014) No objects found matching '/testrunner/__ts/wb_spi_ut/dut/csr/wb_we_i'.
+#     while executing
+# "add wave -noupdate /testrunner/__ts/wb_spi_ut/dut/csr/wb_we_i"
+do wb_spi_svunit.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+# Error opening /rtl/spi_controller_fsm.sv
+# Path name '/rtl/spi_controller_fsm.sv' doesn't exist.
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/csr_data_i.data
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/tx_fifo/data_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/tx_fifo/fifo_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/tx_fifo/en_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_gclk_r
+do wb_spi_svunit.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_gclk_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_ctrl_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/csr_data_i
+do wb_spi_svunit.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/empty_o
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/clk_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/pop_pulse_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/push_pulse_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/fifo_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/write_ptr_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/csr_data_i.ctrl.enable
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/csr_data_i.gclk.en
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/csr_data_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/csr_data_i.gclk.en
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/empty_o
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/pop_pulse_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/read_ptr_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/write_ptr_r
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+# ** Error: (vish-4014) No objects found matching '/testrunner/__ts/wb_spi_ut/dut/csr/wb_we_i'.
+# Error in macro ./wb_spi_svunit_comprehensive.do line 7
+# (vish-4014) No objects found matching '/testrunner/__ts/wb_spi_ut/dut/csr/wb_we_i'.
+#     while executing
+# "add wave -noupdate /testrunner/__ts/wb_spi_ut/dut/csr/wb_we_i"
+add wave -position end  vsim:/testrunner/__ts/wb_spi_comprehensive_ut/irq_o
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf

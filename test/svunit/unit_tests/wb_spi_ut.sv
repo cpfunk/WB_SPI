@@ -14,7 +14,7 @@
 // ============================================================================
 // Register Reset Values
 // ============================================================================
-`define SPI_CTRL_RESET       32'h00000000
+`define SPI_CTRL_RESET       32'h00000040
 `define SPI_STATUS_RESET     32'h0000_000A  // RX_EMPTY (bit 3) = 1, TX_EMPTY (bit 1) = 1
 `define SPI_DATA_RESET       32'h00000000
 `define SPI_PR_RESET         32'h00000000

@@ -9,12 +9,12 @@
 `define SPI_RIS_R            32'h00000014  // RO  | Reset: 0x0000_0001 | Raw Interrupt Status (unmasked flags)
 `define SPI_MIS_R            32'h00000018  // RO  | Reset: 0x0000_0000 | Masked Interrupt Status (MIS = RIS & IM)
 `define SPI_IC_R             32'h0000001C  // W1C | Reset: 0x0000_0000 | Interrupt Clear (write 1 to clear)
-`define SPI_GCLK_R           32'h00000020  // RW  | Reset: 0x0000_0000 | Core shift-engine clock gate (1=en, 0=gated)
+`define SPI_GCLK_R           32'h00000020  // RW  | Reset: 0x0000_0000 | Core & FIFO clock gate (1=en, 0=gated)
 
 // ============================================================================
 // Register Reset Values
 // ============================================================================
-`define SPI_CTRL_RESET       32'h00000000
+`define SPI_CTRL_RESET       32'h00000040
 `define SPI_STATUS_RESET     32'h0000_000A  // RX_EMPTY (bit 3) = 1, TX_EMPTY (bit 1) = 1
 `define SPI_DATA_RESET       32'h00000000
 `define SPI_PR_RESET         32'h00000000
@@ -96,7 +96,8 @@ module wb_spi_comprehensive_unit_test;
   wire        mosi_o;
   reg         miso_i;
 
-  // Testbench SPI state (declared before init() and macros)
+  // Testbench SPI & Reset state (declared before init() and assertions)
+  bit         reset_done = 1'b0;
   reg  [1:0]  mode;
   reg         frame_size_select;
   reg         bit_order_lsb;
@@ -135,18 +136,18 @@ module wb_spi_comprehensive_unit_test;
   // Concurrent Protocol Assertions
   //===================================
   property p_wb_ack_valid;
-    @(posedge wb_clk_i) disable iff (wb_rst_i)
+    @(posedge wb_clk_i) disable iff (wb_rst_i || !reset_done)
     wb_ack_o |-> (wb_cyc_i && wb_stb_i);
   endproperty
   assert property (p_wb_ack_valid)
     else `FAIL_IF_LOG_TS(1, "[Protocol Violation] wb_ack_o asserted without wb_cyc_i && wb_stb_i");
 
   property p_outputs_known;
-    @(posedge wb_clk_i) disable iff (wb_rst_i)
+    @(posedge wb_clk_i) disable iff (wb_rst_i || !reset_done)
     !$isunknown({cs_o, sclk_o, mosi_o, wb_ack_o, irq_o});
   endproperty
   assert property (p_outputs_known)
-    else `FAIL_IF_LOG_TS(1, "[X/Z Violation] One or more DUT outputs became X/Z outside reset");
+    else `FAIL_IF_LOG_TS(1, "[X/Z Violation] One or more DUT outputs became X/Z after synchronous reset");
 
   //===================================
   // Helper Functions for Diagnostics
@@ -174,6 +175,7 @@ module wb_spi_comprehensive_unit_test;
   endfunction
 
   task init();
+    reset_done        = 1'b0;
     wb_clk_i          = 0;
     wb_rst_i          = 0;
     wb_adr_i          = 0;
@@ -204,12 +206,14 @@ module wb_spi_comprehensive_unit_test;
   // Wishbone Bus Tasks
   //===================================
   task automatic reset();
+    reset_done = 1'b0;
     @(negedge wb_clk_i);
     wb_rst_i = 1;
-    repeat (2) @(posedge wb_clk_i);
+    repeat (3) @(posedge wb_clk_i);
     @(negedge wb_clk_i);
     wb_rst_i = 0;
-    @(posedge wb_clk_i);
+    repeat (2) @(posedge wb_clk_i);
+    reset_done = 1'b1;
   endtask
 
   task automatic wb_idle();
@@ -292,6 +296,24 @@ module wb_spi_comprehensive_unit_test;
   //===================================
   // SPI Tasks & Slave BFM
   //===================================
+  task automatic spi_wait_not_busy();
+    status_r_t status_reg;
+    bit        idle_ok;
+    begin
+      idle_ok = 1'b0;
+      for (int i = 0; i < `MAX_CYCLES; i++) begin
+        wb_read(`SPI_STATUS_R, status_reg);
+        if (!status_reg.busy) begin
+          idle_ok = 1'b1;
+          break;
+        end
+      end
+      `FAIL_UNLESS_LOG_TS(idle_ok,
+        $sformatf("[Busy Timeout] SPI remained busy after %0d polls (SPI_STATUS_R=0x%08h)",
+          `MAX_CYCLES, status_reg))
+    end
+  endtask
+
   task automatic spi_enable_clk();
     begin
       wb_write(`SPI_GCLK_R, 32'h0000_0001, 1'b1);
@@ -307,6 +329,7 @@ module wb_spi_comprehensive_unit_test;
   task automatic spi_set_prescale(input [15:0] prescale_i);
     pr_r_t pr_reg;
     begin
+      spi_wait_not_busy();
       pr_reg          = '0;
       pr_reg.prescale = prescale_i;
       wb_write(`SPI_PR_R, pr_reg, 1'b1);
@@ -316,6 +339,7 @@ module wb_spi_comprehensive_unit_test;
   task automatic spi_set_enable(input bit enable_i);
     ctrl_r_t ctrl_reg;
     begin
+      spi_wait_not_busy();
       wb_read(`SPI_CTRL_R, ctrl_reg);
       ctrl_reg.enable = enable_i;
       wb_write(`SPI_CTRL_R, ctrl_reg, 1'b1);
@@ -325,6 +349,7 @@ module wb_spi_comprehensive_unit_test;
   task automatic spi_set_manual_cs(input bit manual_en, input bit cs_assert_low);
     ctrl_r_t ctrl_reg;
     begin
+      spi_wait_not_busy();
       wb_read(`SPI_CTRL_R, ctrl_reg);
       ctrl_reg.cs_manual = manual_en;
       ctrl_reg.cs_out    = cs_assert_low;
@@ -335,6 +360,7 @@ module wb_spi_comprehensive_unit_test;
   task automatic spi_set_mode(input [1:0] mode_i);
     ctrl_r_t ctrl_reg;
     begin
+      spi_wait_not_busy();
       wb_read(`SPI_CTRL_R, ctrl_reg);
       ctrl_reg.mode = mode_i;
       wb_write(`SPI_CTRL_R, ctrl_reg, 1'b1);
@@ -345,6 +371,7 @@ module wb_spi_comprehensive_unit_test;
   task automatic spi_set_frame_size(input [4:0] frame_size_i);
     ctrl_r_t ctrl_reg;
     begin
+      spi_wait_not_busy();
       wb_read(`SPI_CTRL_R, ctrl_reg);
       case (frame_size_i)
         5'd8: begin
@@ -364,6 +391,7 @@ module wb_spi_comprehensive_unit_test;
   task automatic spi_set_order(input bit lsb_first);
     ctrl_r_t ctrl_reg;
     begin
+      spi_wait_not_busy();
       wb_read(`SPI_CTRL_R, ctrl_reg);
       ctrl_reg.order = lsb_first;
       wb_write(`SPI_CTRL_R, ctrl_reg, 1'b1);
@@ -462,21 +490,23 @@ module wb_spi_comprehensive_unit_test;
     data_r_t     data_reg;
     bit          tx_ready;
     begin
+      // GCLK clocks the FIFO registers; ensure GCLK bit [0] == 1 before pushing
       wb_read(`SPI_GCLK_R, gclk_val);
       `FAIL_UNLESS_LOG_TS(gclk_val[0] === 1'b1,
-        $sformatf("[Clock Gated] Attempted to transmit 0x%04h while SPI_GCLK_R=0x%08h (bit 0 must be 1).",
+        $sformatf("[Clock Gated] Attempted to push 0x%04h to TX FIFO while SPI_GCLK_R=0x%08h (bit 0 must be 1).",
           data_i, gclk_val))
 
+      // Wait until SPI is neither busy nor TX FIFO full (DATA_R blocks writes while busy)
       tx_ready = 1'b0;
       for (int i = 0; i < `MAX_CYCLES; i++) begin
         wb_read(`SPI_STATUS_R, status_reg);
-        if (!status_reg.tx_full) begin
+        if (!status_reg.busy && !status_reg.tx_full) begin
           tx_ready = 1'b1;
           break;
         end
       end
       `FAIL_UNLESS_LOG_TS(tx_ready,
-        $sformatf("[TX FIFO Timeout] TX FIFO remained full after %0d polls while trying to send 0x%04h (SPI_STATUS_R=0x%08h)",
+        $sformatf("[TX Ready Timeout] SPI remained busy or TX FIFO full after %0d polls trying to send 0x%04h (SPI_STATUS_R=0x%08h)",
           `MAX_CYCLES, data_i, status_reg))
 
       data_reg      = '0;
@@ -578,7 +608,7 @@ module wb_spi_comprehensive_unit_test;
 
   task config_test();
     begin
-      spi_enable_clk();          // GCLK starts at 0 after reset; write 1 to enable before transfers
+      spi_enable_clk();          // GCLK starts at 0 after reset; write 1 to enable FIFO & core clock
       spi_set_prescale(16'd0);   // 0 = fastest SCLK division (f_GCLK / 2)
       spi_set_enable(1'b1);      // CTRL.enable starts at 0 after reset
       spi_set_order(1'b0);
@@ -663,44 +693,84 @@ module wb_spi_comprehensive_unit_test;
     end
   endtask
 
+  task run_busy_write_protection();
+    status_r_t   st;
+    data_r_t     data_reg;
+    logic [31:0] ctrl_before, ctrl_after;
+    logic [31:0] pr_before,   pr_after;
+    logic [15:0] rx_word;
+    begin
+      config_test();
+      spi_set_mode(2'd0);
+      spi_set_frame_size(16);
+      spi_set_prescale(16'd4); // Slow enough to issue Wishbone writes mid-frame
+
+      wb_read(`SPI_CTRL_R, ctrl_before);
+      wb_read(`SPI_PR_R,   pr_before);
+
+      data_reg      = '0;
+      data_reg.data = 16'hA55A;
+
+      fork
+        begin
+          spi_slave(16'h3C96, mosi_data, 1'b1);
+        end
+        begin
+          wb_write(`SPI_DATA_R, data_reg, 1'b0);
+          `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
+
+          // Confirm busy is high mid-transfer
+          wb_read(`SPI_STATUS_R, st);
+          `FAIL_UNLESS_LOG_TS(st.busy === 1'b1,
+            $sformatf("[Busy Flag] Expected status.busy == 1 during active frame, got STATUS=0x%08h", st))
+
+          // Attempt illegal writes while busy: CTRL_R, PR_R, and DATA_R
+          wb_write(`SPI_CTRL_R, ~ctrl_before, 1'b0);
+          wb_write(`SPI_PR_R,   32'h0000_FFFF, 1'b0);
+          wb_write(`SPI_DATA_R, 32'h0000_DEAD, 1'b0);
+
+          // Verify CTRL_R and PR_R remained unchanged
+          wb_read(`SPI_CTRL_R, ctrl_after);
+          wb_read(`SPI_PR_R,   pr_after);
+          `FAIL_IF_LOG_TS(ctrl_after !== ctrl_before,
+            $sformatf("[Busy Lock Violation] SPI_CTRL_R changed while busy: before=0x%08h, after=0x%08h", ctrl_before, ctrl_after))
+          `FAIL_IF_LOG_TS(pr_after !== pr_before,
+            $sformatf("[Busy Lock Violation] SPI_PR_R changed while busy: before=0x%08h, after=0x%08h", pr_before, pr_after))
+        end
+      join
+
+      // Active transfer must finish uncorrupted and ignored DATA_R write (0xDEAD) must not have queued a second frame
+      spi_read_target_msg(rx_word);
+      `FAIL_IF_LOG_TS(mosi_data !== 16'hA55A,
+        $sformatf("[Busy Lock MOSI] Expected 0xA55A, got 0x%04h", mosi_data))
+      `FAIL_IF_LOG_TS(rx_word !== 16'h3C96,
+        $sformatf("[Busy Lock MISO] Expected 0x3C96, got 0x%04h", rx_word))
+
+      wb_read(`SPI_STATUS_R, st);
+      `FAIL_UNLESS_LOG_TS(st.tx_empty && st.rx_empty && !st.busy,
+        $sformatf("[Busy Lock Post-Xfer] Expected empty FIFOs and !busy, got STATUS=0x%08h", st))
+    end
+  endtask
+
   task run_gclk_and_enable_gating();
     data_r_t     data_reg;
     logic [15:0] rx_word;
     begin
-      // Case A: GCLK disabled (0), CTRL.enable = 1 -> TX FIFO write must not start SPI bus activity
-      spi_disable_clk();
-      spi_set_enable(1'b1);
+      // Case A: GCLK enabled (1) so FIFO accepts data, CTRL.enable = 0 -> FSM holds transfer until CTRL.enable = 1
+      spi_enable_clk();
+      spi_set_enable(1'b0);
       spi_set_mode(2'd0);
       spi_set_frame_size(8);
       spi_set_prescale(16'd0);
 
       data_reg      = '0;
-      data_reg.data = 16'h00C7;
-      wb_write(`SPI_DATA_R, data_reg, 1'b0);
-
-      repeat (30) begin
-        @(posedge wb_clk_i);
-        `FAIL_IF_LOG_TS(cs_o !== 1'b1, "[GCLK Gate Fail] cs_o asserted while SPI_GCLK_R.en == 0")
-        `FAIL_IF_LOG_TS(sclk_o !== 1'b0, "[GCLK Gate Fail] sclk_o toggled while SPI_GCLK_R.en == 0")
-      end
-
-      // Enable GCLK -> queued byte 0xC7 must immediately transmit
-      fork
-        spi_slave(16'h005A, mosi_data, 1'b1);
-        spi_enable_clk();
-      join
-      spi_read_target_msg(rx_word);
-      `FAIL_IF_LOG_TS(mosi_data !== 16'h00C7, $sformatf("[GCLK Resume] Expected MOSI 0x00C7, got 0x%04h", mosi_data))
-      `FAIL_IF_LOG_TS(rx_word   !== 16'h005A, $sformatf("[GCLK Resume] Expected MISO 0x005A, got 0x%04h", rx_word))
-
-      // Case B: GCLK enabled (1), CTRL.enable = 0 -> TX FIFO write must hold until CTRL.enable = 1
-      spi_set_enable(1'b0);
       data_reg.data = 16'h003B;
       wb_write(`SPI_DATA_R, data_reg, 1'b0);
 
       repeat (30) begin
         @(posedge wb_clk_i);
         `FAIL_IF_LOG_TS(cs_o !== 1'b1, "[Enable Gate Fail] cs_o asserted while SPI_CTRL_R.enable == 0")
+        `FAIL_IF_LOG_TS(sclk_o !== 1'b0, "[Enable Gate Fail] sclk_o toggled while SPI_CTRL_R.enable == 0")
       end
 
       fork
@@ -710,6 +780,39 @@ module wb_spi_comprehensive_unit_test;
       spi_read_target_msg(rx_word);
       `FAIL_IF_LOG_TS(mosi_data !== 16'h003B, $sformatf("[Enable Resume] Expected MOSI 0x003B, got 0x%04h", mosi_data))
       `FAIL_IF_LOG_TS(rx_word   !== 16'h00E2, $sformatf("[Enable Resume] Expected MISO 0x00E2, got 0x%04h", rx_word))
+
+      // Case B: Gate GCLK mid-transfer (SPI_GCLK_R.en = 0) -> SCLK freezes, then completes cleanly when GCLK = 1
+      spi_set_prescale(16'd2);
+      data_reg.data = 16'h00C7;
+      fork
+        begin
+          spi_slave(16'h005A, mosi_data, 1'b1);
+        end
+        begin
+          wb_write(`SPI_DATA_R, data_reg, 1'b0);
+          `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
+          repeat (3) @(posedge sclk_o);
+
+          // Gate GCLK off mid-transfer and verify SCLK freezes
+          spi_disable_clk();
+          begin
+            logic frozen_sclk;
+            frozen_sclk = sclk_o;
+            repeat (25) begin
+              @(posedge wb_clk_i);
+              `FAIL_IF_LOG_TS(sclk_o !== frozen_sclk,
+                "[GCLK Gate Fail] sclk_o continued toggling while SPI_GCLK_R.en == 0")
+            end
+          end
+
+          // Re-enable GCLK and let transfer finish
+          spi_enable_clk();
+        end
+      join
+
+      spi_read_target_msg(rx_word);
+      `FAIL_IF_LOG_TS(mosi_data !== 16'h00C7, $sformatf("[GCLK Resume] Expected MOSI 0x00C7, got 0x%04h", mosi_data))
+      `FAIL_IF_LOG_TS(rx_word   !== 16'h005A, $sformatf("[GCLK Resume] Expected MISO 0x005A, got 0x%04h", rx_word))
     end
   endtask
 
@@ -756,17 +859,17 @@ module wb_spi_comprehensive_unit_test;
     logic [15:0] slave_captured[];
     logic [15:0] master_read;
     begin
-      // Hold GCLK disabled while filling TX FIFO so transfers don't drain mid-fill
-      spi_disable_clk();
-      spi_set_enable(1'b1);
+      // Keep GCLK enabled (so FIFOs are clocked) and hold CTRL.enable = 0 (so busy == 0) while pre-filling TX FIFO
+      spi_enable_clk();
+      spi_set_enable(1'b0);
       spi_set_mode(2'd0);
       spi_set_frame_size(16);
       spi_set_order(1'b0);
       spi_set_prescale(16'd0);
 
       wb_read(`SPI_STATUS_R, st);
-      `FAIL_UNLESS_LOG_TS(st.tx_empty && !st.tx_full && st.rx_empty && !st.rx_full,
-        $sformatf("[FIFO Init Flags] Expected TX_EMPTY=1, RX_EMPTY=1 before burst, got STATUS=0x%08h", st))
+      `FAIL_UNLESS_LOG_TS(st.tx_empty && !st.tx_full && st.rx_empty && !st.rx_full && !st.busy,
+        $sformatf("[FIFO Init Flags] Expected TX_EMPTY=1, RX_EMPTY=1, BUSY=0 before burst, got STATUS=0x%08h", st))
 
       // Push until tx_full asserts (up to 64 max guard)
       fifo_depth = 0;
@@ -798,10 +901,10 @@ module wb_spi_comprehensive_unit_test;
         rx_expected[i] = 16'hA000 + i[15:0];
       end
 
-      // Enable GCLK and drain the entire TX FIFO back-to-back
+      // Set CTRL.enable = 1 and drain the entire TX FIFO back-to-back
       fork
         spi_slave_burst(fifo_depth, rx_expected, slave_captured, 1'b0);
-        spi_enable_clk();
+        spi_set_enable(1'b1);
       join
 
       // Wait until busy clears and TX FIFO is empty
@@ -850,6 +953,9 @@ module wb_spi_comprehensive_unit_test;
           spi_send_to_target(tx_words[1]);
         end
       join
+
+      // Wait for second word to finish before checking CS and releasing it
+      spi_wait_not_busy();
 
       // CS must still be held low after transfers complete because cs_manual=1, cs_out=1
       repeat (4) @(posedge wb_clk_i);
@@ -948,7 +1054,7 @@ module wb_spi_comprehensive_unit_test;
       `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
       repeat (5) @(negedge sclk_o);
 
-      // Assert hardware reset in the middle of a 16-bit Mode 3 frame
+      // Assert synchronous reset in the middle of a 16-bit Mode 3 frame
       reset();
       check_reset_values();
     end
@@ -965,6 +1071,10 @@ module wb_spi_comprehensive_unit_test;
 
     `SVTEST(test_ro_registers)
       run_ro_registers();
+    `SVTEST_END
+
+    `SVTEST(test_busy_write_protection)
+      run_busy_write_protection();
     `SVTEST_END
 
     `SVTEST(test_gclk_and_enable_gating)

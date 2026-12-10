@@ -3,7 +3,7 @@
 /home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/junit_xml.sv
 +incdir+/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base
 /home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_pkg.sv
-/home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_ut.sv
+/home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv
 +incdir+/home/cpfunk/WB_SPI/test/svunit/unit_tests/.
 .__testsuite.sv
 .testrunner.sv
