@@ -158,10 +158,10 @@ module spi_master_sm
         .clk_i(clk_i),
         .rst_i(rst_i),
         .en_i(en_i),
-        .read_pulse_i(read_i),
-        .write_pulse_i(read_shift_reg),
         .data_i(rx_fifo_data_in),
+        .pop_pulse_i(read_i),
         .data_o(rx_fifo_data_out),
+        .push_pulse_i(read_shift_reg),
         .full_o(rx_fifo_full),
         .empty_o(rx_fifo_empty)
     );
@@ -175,10 +175,10 @@ module spi_master_sm
         .clk_i(clk_i),
         .rst_i(rst_i),
         .en_i(en_i),
-        .read_pulse_i(load_shift_reg),
-        .write_pulse_i(write_i),
         .data_i(tx_fifo_data_in),
+        .pop_pulse_i(load_shift_reg),
         .data_o(tx_fifo_data_out),
+        .push_pulse_i(write_i),
         .full_o(tx_fifo_full),
         .empty_o(tx_fifo_empty)
     );

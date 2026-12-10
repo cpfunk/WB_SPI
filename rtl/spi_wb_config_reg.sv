@@ -78,8 +78,7 @@ module spi_wb_config_reg
 
     assign data_selected = wbs_sel_i[0] || wbs_sel_i[1]; //Reg has 32 bits but FIFO is only 16 --> must select byte 0 or 1
     //whether the processor can write or read depends on the FIFO status
-    assign blocked = (offset == ADDR_DATA) &&
-                 data_selected &&
+    assign blocked = (offset == ADDR_DATA) && !data_selected &&
                  ((wbs_we_i && tx_full_i) || //Write but the Tx fifo is full
                  (!wbs_we_i && rx_empty_i)); //Read but rx is empty
 
@@ -90,7 +89,7 @@ module spi_wb_config_reg
     assign tx_push_o = wbs_ack_o && wbs_we_i && (offset == ADDR_DATA) && data_selected; // dont need to check full here because data selecte has already checked the wbs and txful case
 
     // 12. RX FIFO read interface
-    assign rx_pop_o = wbs_ack_o && !wbs_we_i && (offset == ADDR_DATA) && data_selected && !tx_empty_i ;
+    assign rx_pop_o = wbs_ack_o && !wbs_we_i && (offset == ADDR_DATA) && data_selected;
     // 13. STATUS register generation
     always @(*) begin
         status = 32'd0;
