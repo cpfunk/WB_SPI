@@ -3,3 +3,4 @@
 !/rtl/**/*.sv
 /questa/*
 !/questa/*.do
+/test/svunit/unit_tests/work/*
