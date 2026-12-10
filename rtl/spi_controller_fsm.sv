@@ -124,7 +124,9 @@ module spi_controller_fsm
     wire transmitting = !cs_o;
     
     // clock gating signal
-    wire clk_en             = csr_data_i.gclk.en;
+    wire clk_en = csr_data_i.gclk.en;
+
+    wire busy  = shift_reg_busy || !tx_fifo_empty;
 
     /*///////////////////////////
     signals for spi state machine
@@ -168,7 +170,7 @@ module spi_controller_fsm
         csr_data_o.status.rx_empty  = rx_fifo_empty;
         csr_data_o.status.tx_full   = tx_fifo_full;
         csr_data_o.status.tx_empty  = tx_fifo_empty;
-        csr_data_o.status.busy      = shift_reg_busy || !tx_fifo_empty;
+        csr_data_o.status.busy      = busy;
         
         // data register output
         csr_data_o.data.data        = rx_fifo_data_out;
@@ -339,7 +341,7 @@ module spi_controller_fsm
                 default: begin // STATE_IDLE
                     state_r     <= STATE_IDLE;
                     sclk_o      <= cpol;
-                    cs_auto     <= '1;
+                    cs_auto     <= (load_shift_reg_en) ? tx_fifo_empty : '1;
                     eot         <= tx_fifo_empty;
                 end
             endcase

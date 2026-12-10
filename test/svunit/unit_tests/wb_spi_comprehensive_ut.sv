@@ -1,7 +1,7 @@
 // ============================================================================
 // SPI Peripheral Register Offsets (matches t_spi_csr_data order)
 // ============================================================================
-`define SPI_CTRL_R           32'h00000000  // RW  | Reset: 0x0000_0000 | Core config: mode, frame size, order, CS, enable
+`define SPI_CTRL_R           32'h00000000  // RW  | Reset: 0x0000_0040 | Core config: mode, frame size, order, CS, enable
 `define SPI_STATUS_R         32'h00000004  // RO  | Reset: 0x0000_000A | Live bus busy flag and TX/RX FIFO status flags
 `define SPI_DATA_R           32'h00000008  // RW  | Reset: 0x0000_0000 | Write pushes TX FIFO; Read pops RX FIFO
 `define SPI_PR_R             32'h0000000C  // RW  | Reset: 0x0000_0000 | Clock divider setting SCLK relative to GCLK
@@ -14,7 +14,7 @@
 // ============================================================================
 // Register Reset Values
 // ============================================================================
-`define SPI_CTRL_RESET       32'h00000040
+`define SPI_CTRL_RESET       32'h00000040  // CTRL.enable (bit 6) = 1 at reset
 `define SPI_STATUS_RESET     32'h0000_000A  // RX_EMPTY (bit 3) = 1, TX_EMPTY (bit 1) = 1
 `define SPI_DATA_RESET       32'h00000000
 `define SPI_PR_RESET         32'h00000000
@@ -195,7 +195,7 @@ module wb_spi_comprehensive_unit_test;
   task setup();
     svunit_ut.setup();
     init();
-    reset(); // Leaves DUT in clean reset state (SPI_GCLK_R[0] == 0)
+    reset(); // Leaves DUT in clean reset state (SPI_GCLK_R[0] == 0, CTRL.enable == 1)
   endtask
 
   task teardown();
@@ -465,7 +465,8 @@ module wb_spi_comprehensive_unit_test;
     end
   endtask
 
-  // Multi-frame Slave BFM (supports both auto-pulsed CS and continuous CS bursts)
+  // Multi-frame Slave BFM: verifies CS stays continuously low across all queued words
+  // (no mid-burst CS rising edges when num_words > 1) and rises only after the final word.
   task automatic spi_slave_burst(
       input  int          num_words,
       input  logic [15:0] tx_words[],
@@ -473,13 +474,41 @@ module wb_spi_comprehensive_unit_test;
       input  bit          manual_cs_held = 1'b0
   );
     logic [15:0] rx_word;
+    int          mid_burst_cs_rises;
     begin
-      rx_words = new[num_words];
-      for (int w = 0; w < num_words; w++) begin
-        bit expect_cs_rise;
-        expect_cs_rise = manual_cs_held ? 1'b0 : 1'b1;
-        spi_slave(tx_words[w], rx_word, expect_cs_rise);
-        rx_words[w] = rx_word;
+      rx_words           = new[num_words];
+      mid_burst_cs_rises = 0;
+
+      if (cs_o !== 1'b0) begin
+        `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
+      end
+
+      // Count any unexpected posedge cs_o occurring between word 0 and the final word
+      fork
+        begin : cs_glitch_watcher
+          forever begin
+            @(posedge cs_o);
+            mid_burst_cs_rises++;
+          end
+        end
+        begin : word_shift_loop
+          for (int w = 0; w < num_words; w++) begin
+            // Never wait for CS high inside per-word spi_slave; CS stays low across burst
+            spi_slave(tx_words[w], rx_word, 1'b0);
+            rx_words[w] = rx_word;
+          end
+        end
+      join_any
+      disable cs_glitch_watcher;
+
+      if (num_words > 1) begin
+        `FAIL_IF_LOG_TS(mid_burst_cs_rises != 0,
+          $sformatf("[Burst CS Violation] cs_o deasserted %0d time(s) mid-burst across %0d queued words (Frame=%0d-bit, Mode=%0d)",
+            mid_burst_cs_rises, num_words, frame_size, mode))
+      end
+
+      if (!manual_cs_held) begin
+        `WAIT_POSEDGE_TIMEOUT(cs_o, wb_clk_i);
       end
     end
   endtask
@@ -496,17 +525,17 @@ module wb_spi_comprehensive_unit_test;
         $sformatf("[Clock Gated] Attempted to push 0x%04h to TX FIFO while SPI_GCLK_R=0x%08h (bit 0 must be 1).",
           data_i, gclk_val))
 
-      // Wait until SPI is neither busy nor TX FIFO full (DATA_R blocks writes while busy)
+      // TX FIFO can be written whenever !tx_full (even while busy == 1)
       tx_ready = 1'b0;
       for (int i = 0; i < `MAX_CYCLES; i++) begin
         wb_read(`SPI_STATUS_R, status_reg);
-        if (!status_reg.busy && !status_reg.tx_full) begin
+        if (!status_reg.tx_full) begin
           tx_ready = 1'b1;
           break;
         end
       end
       `FAIL_UNLESS_LOG_TS(tx_ready,
-        $sformatf("[TX Ready Timeout] SPI remained busy or TX FIFO full after %0d polls trying to send 0x%04h (SPI_STATUS_R=0x%08h)",
+        $sformatf("[TX FIFO Timeout] TX FIFO remained full after %0d polls trying to send 0x%04h (SPI_STATUS_R=0x%08h)",
           `MAX_CYCLES, data_i, status_reg))
 
       data_reg      = '0;
@@ -610,7 +639,7 @@ module wb_spi_comprehensive_unit_test;
     begin
       spi_enable_clk();          // GCLK starts at 0 after reset; write 1 to enable FIFO & core clock
       spi_set_prescale(16'd0);   // 0 = fastest SCLK division (f_GCLK / 2)
-      spi_set_enable(1'b1);      // CTRL.enable starts at 0 after reset
+      spi_set_enable(1'b1);      // Ensure CTRL.enable == 1
       spi_set_order(1'b0);
       spi_set_frame_size(8);
       spi_set_mode(0);
@@ -695,10 +724,12 @@ module wb_spi_comprehensive_unit_test;
 
   task run_busy_write_protection();
     status_r_t   st;
-    data_r_t     data_reg;
     logic [31:0] ctrl_before, ctrl_after;
     logic [31:0] pr_before,   pr_after;
-    logic [15:0] rx_word;
+    logic [15:0] tx_words[2];
+    logic [15:0] rx_words[2];
+    logic [15:0] slave_rx[];
+    logic [15:0] m_read;
     begin
       config_test();
       spi_set_mode(2'd0);
@@ -708,15 +739,16 @@ module wb_spi_comprehensive_unit_test;
       wb_read(`SPI_CTRL_R, ctrl_before);
       wb_read(`SPI_PR_R,   pr_before);
 
-      data_reg      = '0;
-      data_reg.data = 16'hA55A;
+      tx_words = '{16'hA55A, 16'h1234};
+      rx_words = '{16'h3C96, 16'h5678};
 
       fork
         begin
-          spi_slave(16'h3C96, mosi_data, 1'b1);
+          spi_slave_burst(2, rx_words, slave_rx, 1'b0);
         end
         begin
-          wb_write(`SPI_DATA_R, data_reg, 1'b0);
+          // Start first word
+          spi_send_to_target(tx_words[0]);
           `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
 
           // Confirm busy is high mid-transfer
@@ -724,31 +756,33 @@ module wb_spi_comprehensive_unit_test;
           `FAIL_UNLESS_LOG_TS(st.busy === 1'b1,
             $sformatf("[Busy Flag] Expected status.busy == 1 during active frame, got STATUS=0x%08h", st))
 
-          // Attempt illegal writes while busy: CTRL_R, PR_R, and DATA_R
+          // Attempt illegal writes to CTRL_R and PR_R while busy (must be ignored)
           wb_write(`SPI_CTRL_R, ~ctrl_before, 1'b0);
           wb_write(`SPI_PR_R,   32'h0000_FFFF, 1'b0);
-          wb_write(`SPI_DATA_R, 32'h0000_DEAD, 1'b0);
 
-          // Verify CTRL_R and PR_R remained unchanged
           wb_read(`SPI_CTRL_R, ctrl_after);
           wb_read(`SPI_PR_R,   pr_after);
           `FAIL_IF_LOG_TS(ctrl_after !== ctrl_before,
             $sformatf("[Busy Lock Violation] SPI_CTRL_R changed while busy: before=0x%08h, after=0x%08h", ctrl_before, ctrl_after))
           `FAIL_IF_LOG_TS(pr_after !== pr_before,
             $sformatf("[Busy Lock Violation] SPI_PR_R changed while busy: before=0x%08h, after=0x%08h", pr_before, pr_after))
+
+          // Writing DATA_R while busy IS allowed (queues second word seamlessly with CS held low)
+          spi_send_to_target(tx_words[1]);
         end
       join
 
-      // Active transfer must finish uncorrupted and ignored DATA_R write (0xDEAD) must not have queued a second frame
-      spi_read_target_msg(rx_word);
-      `FAIL_IF_LOG_TS(mosi_data !== 16'hA55A,
-        $sformatf("[Busy Lock MOSI] Expected 0xA55A, got 0x%04h", mosi_data))
-      `FAIL_IF_LOG_TS(rx_word !== 16'h3C96,
-        $sformatf("[Busy Lock MISO] Expected 0x3C96, got 0x%04h", rx_word))
+      for (int i = 0; i < 2; i++) begin
+        `FAIL_IF_LOG_TS(slave_rx[i] !== tx_words[i],
+          $sformatf("[Busy Queue MOSI][Word %0d] Expected 0x%04h, got 0x%04h", i, tx_words[i], slave_rx[i]))
+        spi_read_target_msg(m_read);
+        `FAIL_IF_LOG_TS(m_read !== rx_words[i],
+          $sformatf("[Busy Queue MISO][Word %0d] Expected 0x%04h, got 0x%04h", i, rx_words[i], m_read))
+      end
 
       wb_read(`SPI_STATUS_R, st);
       `FAIL_UNLESS_LOG_TS(st.tx_empty && st.rx_empty && !st.busy,
-        $sformatf("[Busy Lock Post-Xfer] Expected empty FIFOs and !busy, got STATUS=0x%08h", st))
+        $sformatf("[Busy Post-Xfer] Expected empty FIFOs and !busy, got STATUS=0x%08h", st))
     end
   endtask
 
@@ -854,77 +888,93 @@ module wb_spi_comprehensive_unit_test;
     status_r_t   st;
     data_r_t     d_reg;
     int          fifo_depth;
+    logic [4:0]  widths[2];
+    logic [15:0] mask;
     logic [15:0] tx_burst[];
     logic [15:0] rx_expected[];
     logic [15:0] slave_captured[];
     logic [15:0] master_read;
     begin
-      // Keep GCLK enabled (so FIFOs are clocked) and hold CTRL.enable = 0 (so busy == 0) while pre-filling TX FIFO
-      spi_enable_clk();
-      spi_set_enable(1'b0);
-      spi_set_mode(2'd0);
-      spi_set_frame_size(16);
-      spi_set_order(1'b0);
-      spi_set_prescale(16'd0);
+      widths = '{5'd8, 5'd16};
 
-      wb_read(`SPI_STATUS_R, st);
-      `FAIL_UNLESS_LOG_TS(st.tx_empty && !st.tx_full && st.rx_empty && !st.rx_full && !st.busy,
-        $sformatf("[FIFO Init Flags] Expected TX_EMPTY=1, RX_EMPTY=1, BUSY=0 before burst, got STATUS=0x%08h", st))
+      // Sweep both 8-bit (byte) and 16-bit (2-byte) full-FIFO bursts
+      foreach (widths[w_idx]) begin
+        mask = (widths[w_idx] == 5'd16) ? 16'hFFFF : 16'h00FF;
 
-      // Push until tx_full asserts (up to 64 max guard)
-      fifo_depth = 0;
-      while (fifo_depth < 64) begin
+        // Keep GCLK enabled (so FIFOs are clocked) and hold CTRL.enable = 0 (so busy == 0) while pre-filling TX FIFO
+        spi_enable_clk();
+        spi_set_enable(1'b0);
+        spi_set_mode(2'd0);
+        spi_set_frame_size(widths[w_idx]);
+        spi_set_order(1'b0);
+        spi_set_prescale(16'd0);
+
         wb_read(`SPI_STATUS_R, st);
-        if (st.tx_full) break;
+        `FAIL_UNLESS_LOG_TS(st.tx_empty && !st.tx_full && st.rx_empty && !st.rx_full && !st.busy,
+          $sformatf("[FIFO Init Flags][%0d-bit] Expected TX_EMPTY=1, RX_EMPTY=1, BUSY=0 before burst, got STATUS=0x%08h",
+            widths[w_idx], st))
 
-        d_reg      = '0;
-        d_reg.data = 16'h1000 + fifo_depth[15:0];
+        // Push until tx_full asserts (up to 64 max guard)
+        fifo_depth = 0;
+        while (fifo_depth < 64) begin
+          wb_read(`SPI_STATUS_R, st);
+          if (st.tx_full) break;
+
+          d_reg      = '0;
+          d_reg.data = (16'h1000 + fifo_depth[15:0]) & mask;
+          wb_write(`SPI_DATA_R, d_reg, 1'b0);
+          fifo_depth++;
+        end
+
+        `FAIL_IF_LOG_TS(fifo_depth == 0 || fifo_depth == 64,
+          $sformatf("[FIFO Depth Error][%0d-bit] Unexpected detected TX FIFO depth: %0d", widths[w_idx], fifo_depth))
+
+        wb_read(`SPI_STATUS_R, st);
+        `FAIL_UNLESS_LOG_TS(st.tx_full && !st.tx_empty,
+          $sformatf("[FIFO Full Flags][%0d-bit] Expected tx_full=1, tx_empty=0 after %0d pushes, got STATUS=0x%08h",
+            widths[w_idx], fifo_depth, st))
+
+        // Attempt one extra overflow push while full; verify it does not corrupt stored entries
+        d_reg.data = 16'hDEAD & mask;
         wb_write(`SPI_DATA_R, d_reg, 1'b0);
-        fifo_depth++;
+
+        tx_burst    = new[fifo_depth];
+        rx_expected = new[fifo_depth];
+        for (int i = 0; i < fifo_depth; i++) begin
+          tx_burst[i]    = (16'h1000 + i[15:0]) & mask;
+          rx_expected[i] = (16'hA000 + i[15:0]) & mask;
+        end
+
+        // Set CTRL.enable = 1 and drain the entire TX FIFO back-to-back while spi_slave_burst
+        // verifies cs_o never deasserts between any of the queued frames
+        fork
+          spi_slave_burst(fifo_depth, rx_expected, slave_captured, 1'b0);
+          spi_set_enable(1'b1);
+        join
+
+        // Wait until busy clears and TX FIFO is empty
+        do wb_read(`SPI_STATUS_R, st); while (st.busy || !st.tx_empty);
+        `FAIL_UNLESS_LOG_TS(st.tx_empty && !st.tx_full && !st.rx_empty,
+          $sformatf("[FIFO Post-Burst Flags][%0d-bit] Expected tx_empty=1, rx_empty=0, got STATUS=0x%08h",
+            widths[w_idx], st))
+
+        // Verify all words transferred in exact FIFO order without overflow corruption
+        for (int i = 0; i < fifo_depth; i++) begin
+          `FAIL_IF_LOG_TS(slave_captured[i] !== tx_burst[i],
+            $sformatf("[FIFO Burst MOSI][%0d-bit][Word %0d] Expected 0x%04h, Slave got 0x%04h",
+              widths[w_idx], i, tx_burst[i], slave_captured[i]))
+
+          spi_read_target_msg(master_read);
+          `FAIL_IF_LOG_TS(master_read !== rx_expected[i],
+            $sformatf("[FIFO Burst MISO][%0d-bit][Word %0d] Expected 0x%04h, Master RX got 0x%04h",
+              widths[w_idx], i, rx_expected[i], master_read))
+        end
+
+        wb_read(`SPI_STATUS_R, st);
+        `FAIL_UNLESS_LOG_TS(st.rx_empty && !st.rx_full,
+          $sformatf("[FIFO Drain Flags][%0d-bit] Expected rx_empty=1 after reading all %0d words, got STATUS=0x%08h",
+            widths[w_idx], fifo_depth, st))
       end
-
-      `FAIL_IF_LOG_TS(fifo_depth == 0 || fifo_depth == 64,
-        $sformatf("[FIFO Depth Error] Unexpected detected TX FIFO depth: %0d", fifo_depth))
-
-      wb_read(`SPI_STATUS_R, st);
-      `FAIL_UNLESS_LOG_TS(st.tx_full && !st.tx_empty,
-        $sformatf("[FIFO Full Flags] Expected tx_full=1, tx_empty=0 after %0d pushes, got STATUS=0x%08h", fifo_depth, st))
-
-      // Attempt one extra overflow push while full; verify it does not corrupt stored entries
-      d_reg.data = 16'hDEAD;
-      wb_write(`SPI_DATA_R, d_reg, 1'b0);
-
-      tx_burst    = new[fifo_depth];
-      rx_expected = new[fifo_depth];
-      for (int i = 0; i < fifo_depth; i++) begin
-        tx_burst[i]    = 16'h1000 + i[15:0];
-        rx_expected[i] = 16'hA000 + i[15:0];
-      end
-
-      // Set CTRL.enable = 1 and drain the entire TX FIFO back-to-back
-      fork
-        spi_slave_burst(fifo_depth, rx_expected, slave_captured, 1'b0);
-        spi_set_enable(1'b1);
-      join
-
-      // Wait until busy clears and TX FIFO is empty
-      do wb_read(`SPI_STATUS_R, st); while (st.busy || !st.tx_empty);
-      `FAIL_UNLESS_LOG_TS(st.tx_empty && !st.tx_full && !st.rx_empty,
-        $sformatf("[FIFO Post-Burst Flags] Expected tx_empty=1, rx_empty=0, got STATUS=0x%08h", st))
-
-      // Verify all words transferred in exact FIFO order without overflow corruption
-      for (int i = 0; i < fifo_depth; i++) begin
-        `FAIL_IF_LOG_TS(slave_captured[i] !== tx_burst[i],
-          $sformatf("[FIFO Burst MOSI][Word %0d] Expected 0x%04h, Slave got 0x%04h", i, tx_burst[i], slave_captured[i]))
-
-        spi_read_target_msg(master_read);
-        `FAIL_IF_LOG_TS(master_read !== rx_expected[i],
-          $sformatf("[FIFO Burst MISO][Word %0d] Expected 0x%04h, Master RX got 0x%04h", i, rx_expected[i], master_read))
-      end
-
-      wb_read(`SPI_STATUS_R, st);
-      `FAIL_UNLESS_LOG_TS(st.rx_empty && !st.rx_full,
-        $sformatf("[FIFO Drain Flags] Expected rx_empty=1 after reading all %0d words, got STATUS=0x%08h", fifo_depth, st))
     end
   endtask
 

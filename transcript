@@ -127,3 +127,61 @@ add wave -position insertpoint  \
 vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/push_pulse_i
 add wave -position insertpoint  \
 vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/en_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/rx_fifo/full_o
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/shift_reg/data_o
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/tx_fifo/fifo_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/csr_data_o.status.busy
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/wb_adr_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/wb_dat_o
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/tx_fifo/push_pulse_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/tx_fifo/pop_pulse_i
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/tx_fifo/read_ptr_r
+do wb_spi_svunit
+# Cannot open macro file: wb_spi_svunit
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/offset
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+add wave -position insertpoint vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/tx_fifo/*
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/tx_fifo/fifo_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/csr_data_i.ctrl.enable
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_ctrl_r.enable
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/load_shift_reg_en
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/state_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/cs_manual
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/cs_auto
+find drivers -source -time {2057.44 us} -cause vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/spi_controller/clk_en
