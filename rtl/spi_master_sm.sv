@@ -291,7 +291,7 @@ module spi_master_sm
     //===============================
 
     // task for assigning next state
-    task set_next_state(input [1:0] next_state_i);
+    task automatic set_next_state(input [1:0] next_state_i);
             case(next_state_i)
                 STATE_CPOL: begin
                     state_r  <= STATE_CPOL;

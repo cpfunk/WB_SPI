@@ -1,5 +1,5 @@
 QuestaSim-64 vlog 2026.2 Compiler 2026.05 May 18 2026
-Start time: 08:53:40 on Dec 10,2026
+Start time: 09:51:16 on Dec 10,2026
 vlog -l compile.log -f .svunit.f 
 ** Warning: (vlog-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
 -- Compiling package junit_xml
@@ -24,5 +24,5 @@ vlog -l compile.log -f .svunit.f
 
 Top level modules:
 	testrunner
-vlog: End time: 08:53:41 on Dec 10,2026, Elapsed time: 0:00:01
+vlog: End time: 09:51:16 on Dec 10,2026, Elapsed time: 0:00:00
 Errors: 0, Warnings: 2

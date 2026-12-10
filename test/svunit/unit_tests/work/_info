@@ -16,13 +16,13 @@ Z2 2/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/
 Z3 DXx6 sv_std 3 std 0 22 @5XbY]_OacJl=`ToSm<M^0
 Z4 DXx4 work 9 junit_xml 0 22 n971mMDeg>l1KzN:HL:LD1
 Z5 DXx4 work 10 svunit_pkg 0 22 aiLVRoGPDOVPQ3ndjzC0H3
-Z6 !s110 1796914421
+Z6 !s110 1796917876
 !i10b 1
 !s100 S2Mo0aZo_k@j<06oO=e1]0
 IThdaUl9Pl:d0<=0BiFH9b1
 S1
 R1
-Z7 w1796914420
+Z7 w1796917876
 8.__testsuite.sv
 F.__testsuite.sv
 !i122 0
@@ -32,7 +32,7 @@ Z9 OL;L;2026.2;84
 r1
 !s85 0
 31
-Z10 !s108 1796914420.000000
+Z10 !s108 1796917876.000000
 Z11 !s107 ../../../rtl/spi_wb_config_reg.sv|../../../rtl/fifo.sv|../../../rtl/shift_reg.sv|../../../rtl/spi_master_sm.sv|../../../rtl/wb_spi.sv|../../../rtl/spi_types.sv|../svunit/svunit_base/svunit_defines.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_filter.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_filter_for_single_pattern.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_testrunner.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_testsuite.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_testcase.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_test.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_base.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_string_utils.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_types.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_globals.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_internal_defines.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_version_defines.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_defines.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/TestSuite.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/TestCase.svh|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/XmlElement.svh|.testrunner.sv|.__testsuite.sv|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/unit_tests/./wb_spi_unit_test.sv|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/svunit_pkg.sv|/home/minhquan/cpre4650/Final_Project/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/junit_xml.sv|
 Z12 !s90 -l|compile.log|-f|.svunit.f|
 !i113 0
@@ -44,9 +44,9 @@ T_opt
 !i145 1
 !i144 0
 R6
-Vz`P;96iAQgVfZRm99BXJC0
+V6m`IGjQj>l_F=fDUmz5WX1
 04 10 4 work testrunner fast 0
-=1-7486e2289dba-6b1abcf5-78cef-7c47
+=1-7486e2289dba-6b1aca74-a4015-ae94
 R0
 !s12f OEM100
 !s12b OEM100
@@ -117,11 +117,11 @@ R2
 R3
 R6
 !i10b 1
-!s100 n13fU1VhV52b^j`miXWKj0
-IglnzNJMCfWJRoT_gPKEln3
+!s100 lF_d1`oV7kUUT1?>`CnHd0
+I`eEaDP^H=bAJghL9;9?gE0
 S1
 R1
-Z17 w1796913525
+w1796917856
 8../../../rtl/shift_reg.sv
 F../../../rtl/shift_reg.sv
 !i122 0
@@ -141,14 +141,14 @@ R15
 vspi_master_sm
 R2
 R3
-Z18 DXx4 work 9 spi_types 0 22 o[G`<[eGkY2_hA1adC2=k0
+Z17 DXx4 work 9 spi_types 0 22 o[G`<[eGkY2_hA1adC2=k0
 R6
 !i10b 1
-!s100 ka;CeCloDBD<ZX_Ri5Yn83
-IJAXVNdieXO0aVCoO2K;S>0
+!s100 5`^NhT_O>Ic;o8Aa[D3912
+I6:Eb3V5PAA?@jkKf:MVF21
 S1
 R1
-R17
+w1796917835
 8../../../rtl/spi_master_sm.sv
 F../../../rtl/spi_master_sm.sv
 !i122 0
@@ -194,14 +194,14 @@ R15
 vspi_wb_config_reg
 R2
 R3
-R18
+R17
 R6
 !i10b 1
 !s100 JZBTlVPj>_7kGlYj4zL`j2
 I0bdINMYM9QTFRYFBU>?kN0
 S1
 R1
-R17
+Z18 w1796913525
 8../../../rtl/spi_wb_config_reg.sv
 F../../../rtl/spi_wb_config_reg.sv
 !i122 0
@@ -286,14 +286,14 @@ R15
 vwb_spi
 R2
 R3
-R18
+R17
 R6
 !i10b 1
 !s100 ieYlIQ]^8UQT;n5UK_@lz2
 IGIoMnQ0:]]Z8Oh5_dS;h70
 S1
 R1
-R17
+R18
 8../../../rtl/wb_spi.sv
 F../../../rtl/wb_spi.sv
 !i122 0
@@ -315,7 +315,7 @@ R2
 R3
 R4
 R5
-R18
+R17
 R6
 !i10b 1
 !s100 2LT<lK_77ldX]lHfl]41b2

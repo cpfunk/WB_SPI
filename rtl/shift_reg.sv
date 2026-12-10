@@ -87,7 +87,7 @@ module shift_reg
     //==================================
 
     // task for assigning next state
-    task set_next_state(input [1:0] state_i);
+    task automatic set_next_state(input [1:0] state_i);
             case(state_i)
                 STATE_TX_FULL: begin
                     state       <= STATE_TX_FULL;
