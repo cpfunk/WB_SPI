@@ -14,24 +14,24 @@ module fifo
     output wire                     full_o,
     output wire                     empty_o
 );
-    reg [DATA_WIDTH-1:0]            fifo_r [`FIFO_DEPTH-1:0];
+    reg [DATA_WIDTH-1:0]             fifo_r [`FIFO_DEPTH-1:0];
     reg [$clog2(`FIFO_DEPTH)-1:0]    read_ptr_r; // register to hold value that should be outputted next
     reg [$clog2(`FIFO_DEPTH)-1:0]    write_ptr_r; // register to hold value that should be written next
 
     // realize: this will only work for powers of 2 since this assumes the
     // signal will wrap around to 0 if write_ptr_r is pointing to the last
     // entry in the circular fifo
-    wire next_write_pointer = write_ptr_r_d1 + 1; // area optimization
     reg [$clog2(`FIFO_DEPTH)-1:0] write_ptr_r_d1;
     reg [$clog2(`FIFO_DEPTH)-1:0] read_ptr_r_d1;
-    assign full_o  = (read_ptr_r_d1 == write_ptr_r_d1);
-    assign empty_o = (read_ptr_r_d1 == write_ptr_r);
+    wire next_write_pointer = write_ptr_r_d1 + 1; // area optimization
+    assign full_o  = (read_ptr_r_d1 == next_write_pointer);
+    assign empty_o = (read_ptr_r_d1 == write_ptr_r_d1);
 
     // read pointer control
     always @(posedge clk_i) begin
         if (rst_i) begin
-            read_ptr_r <= '0;
-            read_ptr_r_d1 <= 2'0;
+            read_ptr_r    <= '0;
+            read_ptr_r_d1 <= '0;
         end
         else if (en_i) begin
             if (pop_pulse_i && !empty_o) begin
