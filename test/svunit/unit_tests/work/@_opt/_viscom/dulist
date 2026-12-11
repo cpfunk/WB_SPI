@@ -6,6 +6,6 @@
 1 9 shift_reg 4 fast 47 /home/cpfunk/WB_SPI/test/svunit/unit_tests/work 1 0 131072 0 322 0
 1 18 spi_controller_fsm 4 fast 47 /home/cpfunk/WB_SPI/test/svunit/unit_tests/work 1 0 0 0 555 0
 1 6 wb_spi 4 fast 47 /home/cpfunk/WB_SPI/test/svunit/unit_tests/work 1 0 0 0 61 0
-1 30 wb_spi_comprehensive_unit_test 4 fast 47 /home/cpfunk/WB_SPI/test/svunit/unit_tests/work 1 0 1179648 524288 6046 0
+1 30 wb_spi_comprehensive_unit_test 4 fast 47 /home/cpfunk/WB_SPI/test/svunit/unit_tests/work 1 0 1179648 524288 6049 0
 1 11 __testsuite 4 fast 47 /home/cpfunk/WB_SPI/test/svunit/unit_tests/work 1 0 0 524288 31 0
 1 10 testrunner 4 fast 47 /home/cpfunk/WB_SPI/test/svunit/unit_tests/work 1 0 0 524288 34 0

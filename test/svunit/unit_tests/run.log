@@ -1,7 +1,7 @@
 # ** Note: (vsim-220) '/usr/local/mentor/questasim/linux_x86_64/../questa.ini' is used as the ini file.
 # ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
 # vsim -voptargs="+acc" -do "set WildcardFilter [lsearch -all -inline -not -exact $WildcardFilter Memory]; log -r /*; run -all; quit -f" -do "run -all; quit" -c -lib work -l run.log testrunner 
-# Start time: 18:23:59 on Dec 10,2026
+# Start time: 20:08:45 on Dec 10,2026
 # ** Note: (vsim-3812) Design is being optimized...
 # ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
 # ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
@@ -51,33 +51,31 @@
 # INFO:  [1118.00 ns][wb_spi_comprehensive_ut]: test_busy_write_protection::RUNNING
 # INFO:  [22009.00 ns][wb_spi_comprehensive_ut]: test_busy_write_protection::PASSED
 # INFO:  [22009.00 ns][wb_spi_comprehensive_ut]: test_gclk_and_enable_gating::RUNNING
-# ERROR: [30914.00 ns][wb_spi_comprehensive_ut]: fail_if: (rx_word   !== 16'h005A) [ [30914.00 ns] [GCLK Resume] Expected MISO 0x005A, got 0x0000 ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv line:854)
-# INFO:  [30914.00 ns][wb_spi_comprehensive_ut]: test_gclk_and_enable_gating::FAILED
-# INFO:  [30914.00 ns][wb_spi_comprehensive_ut]: test_prescaler_dividers::RUNNING
-# INFO:  [49153.00 ns][wb_spi_comprehensive_ut]: test_prescaler_dividers::PASSED
-# INFO:  [49153.00 ns][wb_spi_comprehensive_ut]: test_mode_0::RUNNING
-# INFO:  [541112.00 ns][wb_spi_comprehensive_ut]: test_mode_0::PASSED
-# INFO:  [541112.00 ns][wb_spi_comprehensive_ut]: test_mode_1::RUNNING
-# INFO:  [1033071.00 ns][wb_spi_comprehensive_ut]: test_mode_1::PASSED
-# INFO:  [1033071.00 ns][wb_spi_comprehensive_ut]: test_mode_2::RUNNING
-# INFO:  [1525030.00 ns][wb_spi_comprehensive_ut]: test_mode_2::PASSED
-# INFO:  [1525030.00 ns][wb_spi_comprehensive_ut]: test_mode_3::RUNNING
-# INFO:  [2016989.00 ns][wb_spi_comprehensive_ut]: test_mode_3::PASSED
-# INFO:  [2016989.00 ns][wb_spi_comprehensive_ut]: test_fifo_burst_and_flags::RUNNING
-# INFO:  [2116556.00 ns][wb_spi_comprehensive_ut]: test_fifo_burst_and_flags::PASSED
-# INFO:  [2116556.00 ns][wb_spi_comprehensive_ut]: test_manual_cs_control::RUNNING
-# ERROR: [3823755.00 ns][wb_spi_comprehensive_ut]: fail_if: 1 [ [SPI Timeout] Started at 2119845.00 ns, timed out at 3823755.00 ns after 65535 cycles waiting for posedge of 'sclk_o' (Mode=1, Frame=8-bit, Order=MSB, CS=0, SCLK=0) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv line:437)
-# INFO:  [3823755.00 ns][wb_spi_comprehensive_ut]: test_manual_cs_control::FAILED
-# INFO:  [3823755.00 ns][wb_spi_comprehensive_ut]: test_interrupts_and_clear::RUNNING
-# INFO:  [3827226.00 ns][wb_spi_comprehensive_ut]: test_interrupts_and_clear::PASSED
-# INFO:  [3827226.00 ns][wb_spi_comprehensive_ut]: test_mid_frame_reset::RUNNING
-# INFO:  [3831243.00 ns][wb_spi_comprehensive_ut]: test_mid_frame_reset::PASSED
-# INFO:  [3831243.00 ns][wb_spi_comprehensive_ut]: FAILED (11 of 13 tests passing)
+# INFO:  [31434.00 ns][wb_spi_comprehensive_ut]: test_gclk_and_enable_gating::PASSED
+# INFO:  [31434.00 ns][wb_spi_comprehensive_ut]: test_prescaler_dividers::RUNNING
+# INFO:  [49673.00 ns][wb_spi_comprehensive_ut]: test_prescaler_dividers::PASSED
+# INFO:  [49673.00 ns][wb_spi_comprehensive_ut]: test_mode_0::RUNNING
+# INFO:  [541632.00 ns][wb_spi_comprehensive_ut]: test_mode_0::PASSED
+# INFO:  [541632.00 ns][wb_spi_comprehensive_ut]: test_mode_1::RUNNING
+# INFO:  [1033591.00 ns][wb_spi_comprehensive_ut]: test_mode_1::PASSED
+# INFO:  [1033591.00 ns][wb_spi_comprehensive_ut]: test_mode_2::RUNNING
+# INFO:  [1525550.00 ns][wb_spi_comprehensive_ut]: test_mode_2::PASSED
+# INFO:  [1525550.00 ns][wb_spi_comprehensive_ut]: test_mode_3::RUNNING
+# INFO:  [2017509.00 ns][wb_spi_comprehensive_ut]: test_mode_3::PASSED
+# INFO:  [2017509.00 ns][wb_spi_comprehensive_ut]: test_fifo_burst_and_flags::RUNNING
+# INFO:  [2117076.00 ns][wb_spi_comprehensive_ut]: test_fifo_burst_and_flags::PASSED
+# INFO:  [2117076.00 ns][wb_spi_comprehensive_ut]: test_manual_cs_control::RUNNING
+# INFO:  [2129023.00 ns][wb_spi_comprehensive_ut]: test_manual_cs_control::PASSED
+# INFO:  [2129023.00 ns][wb_spi_comprehensive_ut]: test_interrupts_and_clear::RUNNING
+# INFO:  [2132494.00 ns][wb_spi_comprehensive_ut]: test_interrupts_and_clear::PASSED
+# INFO:  [2132494.00 ns][wb_spi_comprehensive_ut]: test_mid_frame_reset::RUNNING
+# INFO:  [2136511.00 ns][wb_spi_comprehensive_ut]: test_mid_frame_reset::PASSED
+# INFO:  [2136511.00 ns][wb_spi_comprehensive_ut]: PASSED (13 of 13 tests passing)
 # 
-# INFO:  [3831243.00 ns][__ts]: FAILED (0 of 1 testcases passing)
+# INFO:  [2136511.00 ns][__ts]: PASSED (1 of 1 testcases passing)
 # 
-# INFO:  [3831243.00 ns][testrunner]: FAILED (0 of 1 suites passing) [SVUnit Unreleased]
+# INFO:  [2136511.00 ns][testrunner]: PASSED (1 of 1 suites passing) [SVUnit Unreleased]
 # ** Note: $finish    : .testrunner.sv(38)
-#    Time: 3831243 ns  Iteration: 2  Instance: /testrunner
-# vsim: End time: 18:24:00 on Dec 10,2026, Elapsed time: 0:00:01
+#    Time: 2136511 ns  Iteration: 2  Instance: /testrunner
+# vsim: End time: 20:08:46 on Dec 10,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 5

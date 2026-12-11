@@ -7,7 +7,7 @@
 `define SPI_PR_R             32'h0000000C  // RW  | Reset: 0x0000_0000 | Clock divider setting SCLK relative to GCLK
 `define SPI_IM_R             32'h00000010  // RW  | Reset: 0x0000_0000 | Interrupt Mask (1=enable, 0=mask)
 `define SPI_RIS_R            32'h00000014  // RO  | Reset: 0x0000_0001 | Raw Interrupt Status (unmasked flags)
-`define SPI_MIS_R            32'h0000_0018  // RO  | Reset: 0x0000_0000 | Masked Interrupt Status (MIS = RIS & IM)
+`define SPI_MIS_R            32'h00000018  // RO  | Reset: 0x0000_0000 | Masked Interrupt Status (MIS = RIS & IM)
 `define SPI_IC_R             32'h0000001C  // W1C | Reset: 0x0000_0000 | Interrupt Clear (write 1 to clear)
 `define SPI_GCLK_R           32'h00000020  // RW  | Reset: 0x0000_0000 | Core & FIFO clock gate (1=en, 0=gated)
 
@@ -15,14 +15,14 @@
 // Register Reset Values
 // ============================================================================
 `define SPI_CTRL_RESET       32'h00000040  // CTRL.enable (bit 6) = 1 at reset
-`define SPI_STATUS_RESET     32'h0000_000A  // RX_EMPTY (bit 3) = 1, TX_EMPTY (bit 1) = 1
+`define SPI_STATUS_RESET     32'h0000000A  // RX_EMPTY (bit 3) = 1, TX_EMPTY (bit 1) = 1
 `define SPI_DATA_RESET       32'h00000000
 `define SPI_PR_RESET         32'h00000000
-`define SPI_IM_RESET         32'h0000_0000
+`define SPI_IM_RESET         32'h00000000
 `define SPI_RIS_RESET        32'h00000001  // TXE (bit 0) = 1 at reset
 `define SPI_MIS_RESET        32'h00000000
 `define SPI_IC_RESET         32'h00000000
-`define SPI_GCLK_RESET       32'h0000_0000
+`define SPI_GCLK_RESET       32'h00000000
 
 `define RAND16 (16'($urandom()))
 `define MAX_CYCLES 16'hFFFF
@@ -789,7 +789,8 @@ module wb_spi_comprehensive_unit_test;
     data_r_t     data_reg;
     logic [15:0] rx_word;
     begin
-      // Case A: CTRL.enable == 0 -> core does not assert CS or shift; once CTRL.enable = 1, transfers run normally
+      // Case A: CTRL.enable == 0 -> TX FIFO accepts pre-load while CS & SCLK stay idle;
+      // once CTRL.enable = 1, the single pre-loaded word shifts out cleanly without extra queued words.
       spi_enable_clk();
       spi_set_enable(1'b0);
       spi_set_mode(2'd0);
@@ -806,19 +807,19 @@ module wb_spi_comprehensive_unit_test;
         `FAIL_IF_LOG_TS(sclk_o !== 1'b0, "[Enable Gate Fail] sclk_o toggled while SPI_CTRL_R.enable == 0")
       end
 
-      // Re-enable CTRL.enable FIRST before starting slave or pushing new frame
-      spi_set_enable(1'b1);
-
+      // Launch slave BFM concurrently with CTRL.enable = 1 so the single pre-loaded word (0x003B) is captured cleanly
       fork
         spi_slave(16'h00E2, mosi_data, 1'b1);
-        spi_send_to_target(16'h003B);
+        spi_set_enable(1'b1);
       join
+
       spi_read_target_msg(rx_word);
       `FAIL_IF_LOG_TS(mosi_data !== 16'h003B, $sformatf("[Enable Resume] Expected MOSI 0x003B, got 0x%04h", mosi_data))
       `FAIL_IF_LOG_TS(rx_word   !== 16'h00E2, $sformatf("[Enable Resume] Expected MISO 0x00E2, got 0x%04h", rx_word))
 
-      // Case B: Gate GCLK mid-transfer (SPI_GCLK_R.en = 0) -> SCLK freezes, then completes cleanly when GCLK = 1
-      spi_set_prescale(16'd2);
+      // Case B: Gate GCLK mid-transfer (SPI_GCLK_R.en = 0) -> SCLK, FSM, shift_reg, and FIFOs freeze together,
+      // then resume cleanly when GCLK = 1.
+      spi_set_prescale(16'd4);
       data_reg      = '0;
       data_reg.data = 16'h00C7;
       fork
@@ -830,9 +831,10 @@ module wb_spi_comprehensive_unit_test;
           if (cs_o !== 1'b0) begin
             `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
           end
-          repeat (3) @(posedge sclk_o);
+          repeat (3) @(negedge sclk_o);
+          @(posedge wb_clk_i);
 
-          // Gate GCLK off mid-transfer and verify SCLK freezes
+          // Gate GCLK off mid-bit and verify SCLK freezes
           spi_disable_clk();
           begin
             logic frozen_sclk;
@@ -984,6 +986,7 @@ module wb_spi_comprehensive_unit_test;
     logic [15:0] m_read;
     begin
       config_test();
+      spi_set_prescale(16'd4); // Ensure both words queue back-to-back in TX FIFO cleanly
       spi_set_mode(2'd1);
       spi_set_frame_size(8);
 
