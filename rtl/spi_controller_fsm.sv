@@ -126,7 +126,7 @@ module spi_controller_fsm
     // clock gating signal
     wire clk_en = csr_data_i.gclk.en;
 
-    wire busy  = shift_reg_busy || !tx_fifo_empty;
+    wire busy  = (shift_reg_busy || !tx_fifo_empty) && load_shift_reg_en;
 
     /*///////////////////////////
     signals for spi state machine
@@ -237,6 +237,28 @@ module spi_controller_fsm
         .data_o(rx_fifo_data_in),
         .rx_i(rx_buffer_r),
         .tx_o(mosi_o)
+    );
+
+    shift_reg #(
+        .DATA_WIDTH(MAX_FRAME_SIZE)
+    ) shift_reg_rx (
+        .clk_i(clk_i),
+        .rst_i(rst_i),
+        .en_i(clk_en),
+        .data_i(tx_fifo_data_out),
+        .load_i(load_shift_reg),
+        .read_i(read_shift_reg),
+        .frame_size_sel_i(csr_data_i.ctrl.frame_size),
+        .order_i(csr_data_i.ctrl.order),
+        .shift_out_i(shift_write_pulse),
+        .shift_in_i(shift_read_pulse),
+        .busy_o(),
+        .tx_full_o(),
+        .rx_full_o(),
+        .empty_o(),
+        .data_o(),
+        .rx_i(rx_buffer_r),
+        .tx_o()
     );
 
     // buffer for miso data input

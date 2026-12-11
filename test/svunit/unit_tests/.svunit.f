@@ -1,9 +1,9 @@
-+incdir+/home/cpfunk/WB_SPI/test/svunit/unit_tests
-+incdir+/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/junit-xml
-/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/junit_xml.sv
-+incdir+/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base
-/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_pkg.sv
-/home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv
-+incdir+/home/cpfunk/WB_SPI/test/svunit/unit_tests/.
++incdir+/home/minhquan/cpre4650/FINAL_2/WB_SPI_dec9/test/svunit/unit_tests
++incdir+/home/minhquan/cpre4650/FINAL_2/WB_SPI_dec9/test/svunit/svunit/svunit_base/junit-xml
+/home/minhquan/cpre4650/FINAL_2/WB_SPI_dec9/test/svunit/svunit/svunit_base/junit-xml/junit_xml.sv
++incdir+/home/minhquan/cpre4650/FINAL_2/WB_SPI_dec9/test/svunit/svunit/svunit_base
+/home/minhquan/cpre4650/FINAL_2/WB_SPI_dec9/test/svunit/svunit/svunit_base/svunit_pkg.sv
+/home/minhquan/cpre4650/FINAL_2/WB_SPI_dec9/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv
++incdir+/home/minhquan/cpre4650/FINAL_2/WB_SPI_dec9/test/svunit/unit_tests/.
 .__testsuite.sv
 .testrunner.sv

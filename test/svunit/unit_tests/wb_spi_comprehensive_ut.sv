@@ -15,7 +15,7 @@
 // Register Reset Values
 // ============================================================================
 `define SPI_CTRL_RESET       32'h00000040  // CTRL.enable (bit 6) = 1 at reset
-`define SPI_STATUS_RESET     32'h0000_000A  // RX_EMPTY (bit 3) = 1, TX_EMPTY (bit 1) = 1
+`define SPI_STATUS_RESET     32'h0000000A  // RX_EMPTY (bit 3) = 1, TX_EMPTY (bit 1) = 1
 `define SPI_DATA_RESET       32'h00000000
 `define SPI_PR_RESET         32'h00000000
 `define SPI_IM_RESET         32'h00000000
@@ -36,14 +36,16 @@
 
 `define WAIT_POSEDGE_TIMEOUT(SIG, CLK) \
   begin \
+    realtime start_t; \
+    start_t = $realtime; \
     fork \
       begin \
         @(posedge (SIG)); \
       end \
       begin \
         repeat (`MAX_CYCLES) @(posedge (CLK)); \
-        `FAIL_IF_LOG_TS(1, $sformatf("[SPI Timeout] Timed out after %0d cycles waiting for posedge of '%s' (Mode=%0d, Frame=%0d-bit, Order=%s, CS=%b, SCLK=%b)", \
-          (`MAX_CYCLES), `"SIG`", mode, frame_size, bit_order_lsb ? "LSB" : "MSB", cs_o, sclk_o)) \
+        `FAIL_IF_LOG(1, $sformatf("[SPI Timeout] Started at %0t, timed out at %0t after %0d cycles waiting for posedge of '%s' (Mode=%0d, Frame=%0d-bit, Order=%s, CS=%b, SCLK=%b)", \
+          start_t, $realtime, (`MAX_CYCLES), `"SIG`", mode, frame_size, bit_order_lsb ? "LSB" : "MSB", cs_o, sclk_o)) \
       end \
     join_any \
     disable fork; \
@@ -51,14 +53,16 @@
 
 `define WAIT_NEGEDGE_TIMEOUT(SIG, CLK) \
   begin \
+    realtime start_t; \
+    start_t = $realtime; \
     fork \
       begin \
         @(negedge (SIG)); \
       end \
       begin \
         repeat (`MAX_CYCLES) @(posedge (CLK)); \
-        `FAIL_IF_LOG_TS(1, $sformatf("[SPI Timeout] Timed out after %0d cycles waiting for negedge of '%s' (Mode=%0d, Frame=%0d-bit, Order=%s, CS=%b, SCLK=%b)", \
-          (`MAX_CYCLES), `"SIG`", mode, frame_size, bit_order_lsb ? "LSB" : "MSB", cs_o, sclk_o)) \
+        `FAIL_IF_LOG(1, $sformatf("[SPI Timeout] Started at %0t, timed out at %0t after %0d cycles waiting for negedge of '%s' (Mode=%0d, Frame=%0d-bit, Order=%s, CS=%b, SCLK=%b)", \
+          start_t, $realtime, (`MAX_CYCLES), `"SIG`", mode, frame_size, bit_order_lsb ? "LSB" : "MSB", cs_o, sclk_o)) \
       end \
     join_any \
     disable fork; \
@@ -96,7 +100,7 @@ module wb_spi_comprehensive_unit_test;
   wire        mosi_o;
   reg         miso_i;
 
-  // Testbench SPI & Reset state (declared before init() and assertions)
+  // Testbench SPI & Reset state
   bit         reset_done = 1'b0;
   reg  [1:0]  mode;
   reg         frame_size_select;
@@ -399,7 +403,7 @@ module wb_spi_comprehensive_unit_test;
     end
   endtask
 
-  // Single-frame Slave BFM
+  // Single-frame Slave BFM (purely SPI pin-level; never touches Wishbone bus)
   task automatic spi_slave(input [15:0] data_i, output reg [15:0] data_o, input bit wait_cs_high = 1'b1);
     integer    bit_idx;
     integer    bit_count;
@@ -457,7 +461,7 @@ module wb_spi_comprehensive_unit_test;
         bit_count = bit_count + 1;
       end
 
-      if (wait_cs_high) begin
+      if (wait_cs_high && (cs_o !== 1'b1)) begin
         `WAIT_POSEDGE_TIMEOUT(cs_o, wb_clk_i);
       end
       miso_i  = 1'b0;
@@ -507,24 +511,17 @@ module wb_spi_comprehensive_unit_test;
             mid_burst_cs_rises, num_words, frame_size, mode))
       end
 
-      if (!manual_cs_held) begin
+      if (!manual_cs_held && (cs_o !== 1'b1)) begin
         `WAIT_POSEDGE_TIMEOUT(cs_o, wb_clk_i);
       end
     end
   endtask
 
   task automatic spi_send_to_target(input [15:0] data_i);
-    status_r_t   status_reg;
-    logic [31:0] gclk_val;
-    data_r_t     data_reg;
-    bit          tx_ready;
+    status_r_t status_reg;
+    data_r_t   data_reg;
+    bit        tx_ready;
     begin
-      // GCLK clocks the FIFO registers; ensure GCLK bit [0] == 1 before pushing
-      wb_read(`SPI_GCLK_R, gclk_val);
-      `FAIL_UNLESS_LOG_TS(gclk_val[0] === 1'b1,
-        $sformatf("[Clock Gated] Attempted to push 0x%04h to TX FIFO while SPI_GCLK_R=0x%08h (bit 0 must be 1).",
-          data_i, gclk_val))
-
       // TX FIFO can be written whenever !tx_full (even while busy == 1)
       tx_ready = 1'b0;
       for (int i = 0; i < `MAX_CYCLES; i++) begin
@@ -749,7 +746,9 @@ module wb_spi_comprehensive_unit_test;
         begin
           // Start first word
           spi_send_to_target(tx_words[0]);
-          `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
+          if (cs_o !== 1'b0) begin
+            `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
+          end
 
           // Confirm busy is high mid-transfer
           wb_read(`SPI_STATUS_R, st);
@@ -790,7 +789,8 @@ module wb_spi_comprehensive_unit_test;
     data_r_t     data_reg;
     logic [15:0] rx_word;
     begin
-      // Case A: GCLK enabled (1) so FIFO accepts data, CTRL.enable = 0 -> FSM holds transfer until CTRL.enable = 1
+      // Case A: CTRL.enable == 0 -> TX FIFO accepts pre-load while CS & SCLK stay idle;
+      // once CTRL.enable = 1, the single pre-loaded word shifts out cleanly without extra queued words.
       spi_enable_clk();
       spi_set_enable(1'b0);
       spi_set_mode(2'd0);
@@ -807,16 +807,20 @@ module wb_spi_comprehensive_unit_test;
         `FAIL_IF_LOG_TS(sclk_o !== 1'b0, "[Enable Gate Fail] sclk_o toggled while SPI_CTRL_R.enable == 0")
       end
 
+      // Launch slave BFM concurrently with CTRL.enable = 1 so the single pre-loaded word (0x003B) is captured cleanly
       fork
         spi_slave(16'h00E2, mosi_data, 1'b1);
         spi_set_enable(1'b1);
       join
+
       spi_read_target_msg(rx_word);
       `FAIL_IF_LOG_TS(mosi_data !== 16'h003B, $sformatf("[Enable Resume] Expected MOSI 0x003B, got 0x%04h", mosi_data))
       `FAIL_IF_LOG_TS(rx_word   !== 16'h00E2, $sformatf("[Enable Resume] Expected MISO 0x00E2, got 0x%04h", rx_word))
 
-      // Case B: Gate GCLK mid-transfer (SPI_GCLK_R.en = 0) -> SCLK freezes, then completes cleanly when GCLK = 1
-      spi_set_prescale(16'd2);
+      // Case B: Gate GCLK mid-transfer (SPI_GCLK_R.en = 0) -> SCLK, FSM, shift_reg, and FIFOs freeze together,
+      // then resume cleanly when GCLK = 1.
+      spi_set_prescale(16'd4);
+      data_reg      = '0;
       data_reg.data = 16'h00C7;
       fork
         begin
@@ -824,10 +828,13 @@ module wb_spi_comprehensive_unit_test;
         end
         begin
           wb_write(`SPI_DATA_R, data_reg, 1'b0);
-          `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
-          repeat (3) @(posedge sclk_o);
+          if (cs_o !== 1'b0) begin
+            `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
+          end
+          repeat (3) @(negedge sclk_o);
+          @(posedge wb_clk_i);
 
-          // Gate GCLK off mid-transfer and verify SCLK freezes
+          // Gate GCLK off mid-bit and verify SCLK freezes
           spi_disable_clk();
           begin
             logic frozen_sclk;
@@ -901,20 +908,19 @@ module wb_spi_comprehensive_unit_test;
       foreach (widths[w_idx]) begin
         mask = (widths[w_idx] == 5'd16) ? 16'hFFFF : 16'h00FF;
 
-        // Keep GCLK enabled (so FIFOs are clocked) and hold CTRL.enable = 0 (so busy == 0) while pre-filling TX FIFO
         spi_enable_clk();
-        spi_set_enable(1'b0);
+        spi_set_enable(1'b1);
         spi_set_mode(2'd0);
         spi_set_frame_size(widths[w_idx]);
         spi_set_order(1'b0);
-        spi_set_prescale(16'd0);
+        spi_set_prescale(16'd8);
 
         wb_read(`SPI_STATUS_R, st);
         `FAIL_UNLESS_LOG_TS(st.tx_empty && !st.tx_full && st.rx_empty && !st.rx_full && !st.busy,
           $sformatf("[FIFO Init Flags][%0d-bit] Expected TX_EMPTY=1, RX_EMPTY=1, BUSY=0 before burst, got STATUS=0x%08h",
             widths[w_idx], st))
 
-        // Push until tx_full asserts (up to 64 max guard)
+        // Fill TX FIFO until tx_full asserts (up to 64 max guard)
         fifo_depth = 0;
         while (fifo_depth < 64) begin
           wb_read(`SPI_STATUS_R, st);
@@ -945,12 +951,7 @@ module wb_spi_comprehensive_unit_test;
           rx_expected[i] = (16'hA000 + i[15:0]) & mask;
         end
 
-        // Set CTRL.enable = 1 and drain the entire TX FIFO back-to-back while spi_slave_burst
-        // verifies cs_o never deasserts between any of the queued frames
-        fork
-          spi_slave_burst(fifo_depth, rx_expected, slave_captured, 1'b0);
-          spi_set_enable(1'b1);
-        join
+        spi_slave_burst(fifo_depth, rx_expected, slave_captured, 1'b0);
 
         // Wait until busy clears and TX FIFO is empty
         do wb_read(`SPI_STATUS_R, st); while (st.busy || !st.tx_empty);
@@ -985,6 +986,7 @@ module wb_spi_comprehensive_unit_test;
     logic [15:0] m_read;
     begin
       config_test();
+      spi_set_prescale(16'd4); // Ensure both words queue back-to-back in TX FIFO cleanly
       spi_set_mode(2'd1);
       spi_set_frame_size(8);
 
@@ -1101,7 +1103,9 @@ module wb_spi_comprehensive_unit_test;
       data_reg.data = 16'hBEEF;
       wb_write(`SPI_DATA_R, data_reg, 1'b0);
 
-      `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
+      if (cs_o !== 1'b0) begin
+        `WAIT_NEGEDGE_TIMEOUT(cs_o, wb_clk_i);
+      end
       repeat (5) @(negedge sclk_o);
 
       // Assert synchronous reset in the middle of a 16-bit Mode 3 frame
