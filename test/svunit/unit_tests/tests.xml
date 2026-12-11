@@ -1,0 +1,30 @@
+<testsuites>
+  <testsuite name="__ts">
+    <testcase classname="wb_spi_comprehensive_ut" name="test_reset_values">
+    </testcase>
+    <testcase classname="wb_spi_comprehensive_ut" name="test_ro_registers">
+    </testcase>
+    <testcase classname="wb_spi_comprehensive_ut" name="test_busy_write_protection">
+    </testcase>
+    <testcase classname="wb_spi_comprehensive_ut" name="test_gclk_and_enable_gating">
+    </testcase>
+    <testcase classname="wb_spi_comprehensive_ut" name="test_prescaler_dividers">
+    </testcase>
+    <testcase classname="wb_spi_comprehensive_ut" name="test_mode_0">
+    </testcase>
+    <testcase classname="wb_spi_comprehensive_ut" name="test_mode_1">
+    </testcase>
+    <testcase classname="wb_spi_comprehensive_ut" name="test_mode_2">
+    </testcase>
+    <testcase classname="wb_spi_comprehensive_ut" name="test_mode_3">
+    </testcase>
+    <testcase classname="wb_spi_comprehensive_ut" name="test_fifo_burst_and_flags">
+    </testcase>
+    <testcase classname="wb_spi_comprehensive_ut" name="test_manual_cs_control">
+    </testcase>
+    <testcase classname="wb_spi_comprehensive_ut" name="test_interrupts_and_clear">
+    </testcase>
+    <testcase classname="wb_spi_comprehensive_ut" name="test_mid_frame_reset">
+    </testcase>
+  </testsuite>
+</testsuites>
