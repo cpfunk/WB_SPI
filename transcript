@@ -231,3 +231,17 @@ add wave -position insertpoint  \
 vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/offset
 add wave -position insertpoint  \
 vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_ctrl_r.enable
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_ctrl_r.enable
+do wb_spi_svunit_comprehensive.do
+# Dataset "vsim" closed.
+# ./test/svunit/unit_tests/vsim.wlf opened as dataset "vsim"
+# .main_pane.wave.interior.cs.body.pw.wf
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/spi_gclk_r
+add wave -position insertpoint  \
+vsim:/testrunner/__ts/wb_spi_comprehensive_ut/dut/csr/offset

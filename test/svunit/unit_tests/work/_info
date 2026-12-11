@@ -16,13 +16,13 @@ Z2 2/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/junit_xml.sv|/h
 Z3 DXx6 sv_std 3 std 0 22 @5XbY]_OacJl=`ToSm<M^0
 Z4 DXx4 work 9 junit_xml 0 22 MCD9cg7[M@LZ5VYD]jINi0
 Z5 DXx4 work 10 svunit_pkg 0 22 :2>G?MV?e^KgmI@Dz]E_F1
-Z6 !s110 1796945563
+Z6 !s110 1796948639
 !i10b 1
 !s100 POFT13PMzNLWI^D5M]3ol0
 I=d^ZZeS;6Qf3VH@35GQia1
 S1
 R1
-Z7 w1796945563
+Z7 w1796948639
 8.__testsuite.sv
 F.__testsuite.sv
 !i122 0
@@ -32,7 +32,7 @@ Z9 OL;L;2026.2;84
 r1
 !s85 0
 31
-Z10 !s108 1796945563.000000
+Z10 !s108 1796948639.000000
 Z11 !s107 ../../../rtl/spi_csr.sv|../../../rtl/fifo.sv|../../../rtl/shift_reg.sv|../../../rtl/spi_controller_fsm.sv|../../../rtl/wb_spi.sv|../../../rtl/spi_types.sv|../svunit/svunit_base/svunit_defines.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_filter.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_filter_for_single_pattern.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_testrunner.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_testsuite.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_testcase.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_test.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_base.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_string_utils.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_types.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_globals.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_internal_defines.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_version_defines.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_defines.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/TestSuite.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/TestCase.svh|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/XmlElement.svh|.testrunner.sv|.__testsuite.sv|/home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/svunit_pkg.sv|/home/cpfunk/WB_SPI/test/svunit/svunit/svunit_base/junit-xml/junit_xml.sv|
 Z12 !s90 -l|compile.log|-f|.svunit.f|
 !i113 0
@@ -43,10 +43,10 @@ n@__testsuite
 T_opt
 !i145 1
 !i144 0
-!s110 1796945564
-Vfh=CojYHH[84R<Ak`QMYd1
+!s110 1796948640
+V6o`SA9f@[z>Kmg5GX?Tdd3
 04 10 4 work testrunner fast 0
-=1-6805ca47c690-6b1b369c-5cb27-115f6
+=1-6805ca47c690-6b1b429f-d451c-14732
 R0
 !s12f OEM100
 !s12b OEM100
@@ -144,11 +144,11 @@ R3
 Z17 DXx4 work 9 spi_types 0 22 =5k?H;3zUahBSf9Z_>=<L1
 R6
 !i10b 1
-!s100 W=J<^YG?UXC_8XX8HGLzF0
-I_WL@EH_fTN1BaPFXKF;GK0
+!s100 V:Ue=XBaWdJJ5KYLFPfT;1
+IUO`gJ50zNiT`5:Qa2;UDV1
 S1
 R1
-w1796945548
+w1796947569
 8../../../rtl/spi_controller_fsm.sv
 F../../../rtl/spi_controller_fsm.sv
 !i122 0
@@ -318,15 +318,15 @@ R5
 R17
 R6
 !i10b 1
-!s100 Oe?[GhP8S]3IkBgnWW>R;0
-I?SfD`NL8:US^CX_kI3B8>0
+!s100 bi_ZLbTEj7z>YPOfHBBeM0
+I5b1UDfNKVgGTL15IS?W6G2
 S1
 R1
-w1796944443
+w1796948482
 8/home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv
 F/home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv
 !i122 0
-L0 71 1102
+L0 75 1099
 R8
 R9
 r1

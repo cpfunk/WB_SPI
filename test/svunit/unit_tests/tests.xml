@@ -7,7 +7,7 @@
     <testcase classname="wb_spi_comprehensive_ut" name="test_busy_write_protection">
     </testcase>
     <testcase classname="wb_spi_comprehensive_ut" name="test_gclk_and_enable_gating">
-      <failure message="fail_if: (1) [ [1727830.00 ns] [SPI Timeout] Timed out after 65535 cycles waiting for negedge of 'cs_o' (Mode=0, Frame=8-bit, Order=MSB, CS=1, SCLK=0) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv line:414)" type="failure">
+      <failure message="fail_if: (rx_word   !== 16'h005A) [ [30914.00 ns] [GCLK Resume] Expected MISO 0x005A, got 0x0000 ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv line:854)" type="failure">
       </failure>
     </testcase>
     <testcase classname="wb_spi_comprehensive_ut" name="test_prescaler_dividers">
@@ -21,11 +21,9 @@
     <testcase classname="wb_spi_comprehensive_ut" name="test_mode_3">
     </testcase>
     <testcase classname="wb_spi_comprehensive_ut" name="test_fifo_burst_and_flags">
-      <failure message="fail_if: (1) [ [5466370.00 ns] [SPI Timeout] Timed out after 65535 cycles waiting for negedge of 'cs_o' (Mode=0, Frame=8-bit, Order=MSB, CS=1, SCLK=0) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv line:483)" type="failure">
-      </failure>
     </testcase>
     <testcase classname="wb_spi_comprehensive_ut" name="test_manual_cs_control">
-      <failure message="fail_if: (1) [ [7173569.00 ns] [SPI Timeout] Timed out after 65535 cycles waiting for posedge of 'sclk_o' (Mode=1, Frame=8-bit, Order=MSB, CS=0, SCLK=0) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv line:433)" type="failure">
+      <failure message="fail_if: 1 [ [SPI Timeout] Started at 2119845.00 ns, timed out at 3823755.00 ns after 65535 cycles waiting for posedge of 'sclk_o' (Mode=1, Frame=8-bit, Order=MSB, CS=0, SCLK=0) ] (at /home/cpfunk/WB_SPI/test/svunit/unit_tests/./wb_spi_comprehensive_ut.sv line:437)" type="failure">
       </failure>
     </testcase>
     <testcase classname="wb_spi_comprehensive_ut" name="test_interrupts_and_clear">

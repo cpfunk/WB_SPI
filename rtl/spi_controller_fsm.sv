@@ -126,7 +126,7 @@ module spi_controller_fsm
     // clock gating signal
     wire clk_en = csr_data_i.gclk.en;
 
-    wire busy  = shift_reg_busy || !tx_fifo_empty;
+    wire busy  = (shift_reg_busy || !tx_fifo_empty) && load_shift_reg_en;
 
     /*///////////////////////////
     signals for spi state machine
