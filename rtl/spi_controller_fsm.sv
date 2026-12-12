@@ -25,7 +25,8 @@ share the rx fifo's read pointer with the tx fifo's write pointer.
 // Make sure all outputs are driven by a register!!!
 
 `include "spi_types.sv"
-`include "shift_reg.sv"
+`include "shift_rx_reg.sv"
+`include "shift_tx_reg.sv"
 `include "fifo.sv"
 
 `default_nettype none
@@ -216,26 +217,50 @@ module spi_controller_fsm
         .empty_o(tx_fifo_empty)
     );
 
+    
+    wire shift_reg_rx_busy;
+    wire shift_reg_tx_busy;
+    wire shift_reg_rx_empty;
+    wire shift_reg_tx_empty;
+
+    assign shift_empty = shift_reg_tx_empty && shift_reg_rx_empty;
+    assign shift_reg_busy = shift_reg_rx_busy || shift_reg_tx_busy;
+
     // recieve data register
-    shift_reg #(
-        .DATA_WIDTH(MAX_FRAME_SIZE)
-    ) shift_reg (
+    shift_rx_reg #(
+        .DATA_WIDTH(16) // Note: this should not be changed from 16-bits
+    ) rx_reg (
         .clk_i(clk_i),
         .rst_i(rst_i),
         .en_i(clk_en),
-        .data_i(tx_fifo_data_out),
-        .load_i(load_shift_reg),
-        .read_i(read_shift_reg),
         .frame_size_sel_i(csr_data_i.ctrl.frame_size),
         .order_i(csr_data_i.ctrl.order),
-        .shift_out_i(shift_write_pulse),
+        .start_i(load_shift_reg),
+        .read_i(read_shift_reg),
         .shift_in_i(shift_read_pulse),
-        .busy_o(shift_reg_busy),
-        .tx_full_o(shift_reg_tx_full),
-        .rx_full_o(shift_reg_rx_full),
-        .empty_o(shift_empty),
         .data_o(rx_fifo_data_in),
-        .rx_i(rx_buffer_r),
+        .busy_o(shift_reg_rx_busy),
+        .full_o(shift_reg_rx_full),
+        .empty_o(shift_reg_rx_empty),
+        .rx_i(miso_i)
+    );
+
+    shift_tx_reg #(
+        .DATA_WIDTH(16) // Note: this should not be changed from 16-bits
+    ) tx_reg (
+        .clk_i(clk_i),
+        .rst_i(rst_i),
+        .en_i(clk_en),                          // enable for clock gating
+        .frame_size_sel_i(csr_data_i.ctrl.frame_size),   // 1 --> 16-bit; 0 --> 8-bit (default to 8-bit)
+        .order_i(csr_data_i.ctrl.order),        // assert to start transmitting least significat bit first
+        .load_i(load_shift_reg),
+        .increment_ptr_i(shift_read_pulse), 
+        .shift_out_i(shift_write_pulse),         // when shift_i is asserted, one bit is shifted out
+        .data_i(tx_fifo_data_out),              // 16-bit data input
+        .done_i(eot),
+        .busy_o(shift_reg_tx_busy),             // indicates that bits are currently being shifted in/out
+        .full_o(shift_reg_tx_full),
+        .empty_o(shift_reg_tx_empty),
         .tx_o(mosi_o)
     );
 
@@ -361,7 +386,7 @@ module spi_controller_fsm
             case(state_r)
                 STATE_IDLE: begin
                     
-                    eot <= '0;
+                    eot <= '0; // reset eot
 
                     if (load_shift_reg) begin
                         set_next_state(STATE_CPOL);

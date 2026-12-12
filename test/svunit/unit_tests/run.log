@@ -1,14 +1,15 @@
 # ** Note: (vsim-220) '/usr/local/mentor/questasim/linux_x86_64/../questa.ini' is used as the ini file.
 # ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
 # vsim -voptargs="+acc" -do "set WildcardFilter [lsearch -all -inline -not -exact $WildcardFilter Memory]; log -r /*; run -all; quit -f" -do "run -all; quit" -c -lib work -l run.log testrunner 
-# Start time: 20:08:45 on Dec 10,2026
+# Start time: 22:56:11 on Dec 11,2026
 # ** Note: (vsim-3812) Design is being optimized...
 # ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
 # ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
-# ** Warning: ../../../rtl/spi_controller_fsm.sv(39): (vopt-13314) Defaulting port 'csr_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
+# ** Warning: ../../../rtl/spi_controller_fsm.sv(40): (vopt-13314) Defaulting port 'csr_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
 # ** Note: (vopt-143) Recognized 1 FSM in module "spi_controller_fsm(fast)".
 # ** Warning: ../../../rtl/spi_csr.sv(23): (vopt-13314) Defaulting port 'csr_data_i' kind to 'var' rather than 'wire' due to default compile option setting of -svinputport=relaxed.
-# ** Note: (vopt-143) Recognized 1 FSM in module "shift_reg(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "shift_tx_reg(fast)".
+# ** Note: (vopt-143) Recognized 1 FSM in module "shift_rx_reg(fast)".
 # ** Note: (vsim-12126) Error and warning message counts have been restored: Errors=0, Warnings=5.
 # //  Questa Sim-64
 # //  Version 2026.2 linux_x86_64 May 18 2026
@@ -35,7 +36,8 @@
 # Loading work.spi_csr(fast)
 # Loading work.spi_controller_fsm(fast)
 # Loading work.fifo(fast)
-# Loading work.shift_reg(fast)
+# Loading work.shift_rx_reg(fast)
+# Loading work.shift_tx_reg(fast)
 # set WildcardFilter [lsearch -all -inline -not -exact $WildcardFilter Memory]
 # Variable Constant Generic Parameter SpecParam Assertion Cover Endpoint ScVariable CellInternal ImmediateAssert VHDLFile
 #  log -r /*
@@ -77,5 +79,5 @@
 # INFO:  [2136511.00 ns][testrunner]: PASSED (1 of 1 suites passing) [SVUnit Unreleased]
 # ** Note: $finish    : .testrunner.sv(38)
 #    Time: 2136511 ns  Iteration: 2  Instance: /testrunner
-# vsim: End time: 20:08:46 on Dec 10,2026, Elapsed time: 0:00:01
+# vsim: End time: 22:56:12 on Dec 11,2026, Elapsed time: 0:00:01
 # Errors: 0, Warnings: 5

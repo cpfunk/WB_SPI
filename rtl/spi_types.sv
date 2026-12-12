@@ -1,16 +1,5 @@
 package spi_types;
 
-  // =========================================================================
-  // SPI Modes Summary
-  // -------------------------------------------------------------------------
-  // Mode | CPOL | CPHA | Idle Clock | Sample Edge (Latch) | Shift Edge (Drive)
-  // -----+------+------+------------+---------------------+-------------------
-  //   0  |  0   |  0   |    Low     | Rising  (1st edge)  | Falling (2nd edge)
-  //   1  |  0   |  1   |    Low     | Falling (2nd edge)  | Rising  (1st edge)
-  //   2  |  1   |  0   |    High    | Falling (1st edge)  | Rising  (2nd edge)
-  //   3  |  1   |  1   |    High    | Rising  (2nd edge)  | Falling (1st edge)
-  // =========================================================================
-
   typedef struct packed {
     logic [24:0] reserved;   // [31:7] buffer to enforce 32-bit register width
     logic        enable;     // [6]    peripheral enable (reset = 1)

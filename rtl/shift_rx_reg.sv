@@ -1,5 +1,5 @@
 `default_nettype none
-module shift_reg
+module shift_rx_reg
 #(
     parameter DATA_WIDTH = 16 // Note: this should not be changed from 16-bits
 ) (
@@ -8,28 +8,23 @@ module shift_reg
     input  wire                     en_i,               // enable for clock gating
     input  wire                     frame_size_sel_i,   // 1 --> 16-bit; 0 --> 8-bit (default to 8-bit)
     input  wire                     order_i,            // assert to start transmitting least significat bit first
-    input  wire                     load_i,        
-    input  wire                     read_i,             // you need to assert the read signal when reading, otherwise the empty_o signal will not deassert
-    input  wire                     shift_out_i,        // when shift_i is asserted, one bit is shifted out
+    input  wire                     start_i,
+    input  wire                     read_i,             // the read signal needs to be asserted, otherwise the empty_o signal will not deassert
     input  wire                     shift_in_i,         // when shift_i is asserted, one bit is shifted in
-    input  wire [DATA_WIDTH-1:0]    data_i,             // 16-bit data input
     output wire [DATA_WIDTH-1:0]    data_o,             // 16-bit data output
     output reg                      busy_o,             // indicates that bits are currently being shifted in/out
-    output reg                      tx_full_o,
-    output reg                      rx_full_o,
+    output reg                      full_o,
     output reg                      empty_o,
     
     // rx and tx pins -> note: the rx pin is unbuffered -> should be buffered to provide reliable transmission
-    input wire                      rx_i,
-    output reg                      tx_o
+    input wire                      rx_i
 );
     localparam MAX_FRAME_SIZE = 16;
     
     // shift register states
-    localparam [3:0] STATE_IDLE     = 4'd0;
-    localparam [3:0] STATE_TX_FULL  = 4'd1;
-    localparam [3:0] STATE_SHIFTING = 4'd2;
-    localparam [3:0] STATE_RX_FULL  = 4'd3;
+    localparam [1:0] STATE_IDLE     = 4'd0;
+    localparam [1:0] STATE_SHIFTING = 4'd1;
+    localparam [1:0] STATE_RX_FULL  = 4'd2;
 
     wire [$clog2(MAX_FRAME_SIZE)-1:0] frame_size;
     wire                        last_shift_pulse;
@@ -44,7 +39,7 @@ module shift_reg
     reg  [$clog2(MAX_FRAME_SIZE)-1:0] shift_ptr;
 
     // reg to store current state
-    reg   [3:0] state;
+    reg   [1:0] state;
 
     // this mux is used to select between 16-bit and 8-bit dataframes
     logic [$clog2(MAX_FRAME_SIZE)-1:0] shift_ptr_end;
@@ -60,20 +55,15 @@ module shift_reg
             shift_r     <= 0;
         end
         else if (en_i) begin
-            if (load_i && empty_o) begin // only allow writes to shift reg after all data has been evacuated 
-                // 
-                shift_r <= (frame_size_sel_i) ? data_i[MAX_FRAME_SIZE-1:0] : {8'd0, data_i[(MAX_FRAME_SIZE/2)-1:0]};
-            end
-            else begin // input bits to RX shift reg
-                case (state)
-                    // only allow data to be written to shift reg during shifting
-                    STATE_TX_FULL, STATE_SHIFTING: begin
-                        if (shift_in_i) begin
-                            shift_r[shift_ptr]    <= rx_i;
-                        end
+            // input bits to RX shift reg
+            case (state)
+                // only allow data to be written to shift reg during shifting
+                STATE_SHIFTING: begin
+                    if (shift_in_i) begin
+                        shift_r[shift_ptr]    <= rx_i;
                     end
-                endcase
-            end
+                end
+            endcase
         end
     end
 
@@ -89,54 +79,38 @@ module shift_reg
     // task for assigning next state
     task set_next_state(input [1:0] state_i);
             case(state_i)
-                STATE_TX_FULL: begin
-                    state       <= STATE_TX_FULL;
-                    tx_full_o   <= 1;
-                    empty_o     <= 0;
-                    rx_full_o   <= 0;
-                    busy_o      <= 1;
-                end
                 STATE_SHIFTING: begin
                     state       <= STATE_SHIFTING;
-                    tx_full_o   <= 0;
                     empty_o     <= 0;
-                    rx_full_o   <= 0;
+                    full_o      <= 0;
                     busy_o      <= 1;
                 end
                 STATE_RX_FULL: begin
                     state       <= STATE_RX_FULL;
-                    tx_full_o   <= 0;
                     empty_o     <= 0;
-                    rx_full_o   <= 1;
+                    full_o      <= 1;
                     busy_o      <= 0;
                 end
                 default: begin // STATE_IDLE
                     state       <= STATE_IDLE;
-                    tx_full_o   <= 0;
                     empty_o     <= 1;
-                    rx_full_o   <= 0;
+                    full_o      <= 0;
                     busy_o      <= 0;
                 end
             endcase
     endtask
 
-    // next state combinatorical logic
+    // next state logic
     always @(posedge clk_i) begin
         if (rst_i) begin
             // set next state as STATE_IDLE on reset
             state       <= STATE_IDLE;
-            tx_full_o   <= 0;
             empty_o     <= 1;
-            rx_full_o   <= 0;
+            full_o      <= 0;
             busy_o      <= 0;
         end
         else if (en_i) begin
             case (state)
-                STATE_TX_FULL: begin
-                    if (shift_out_i) begin
-                        set_next_state(STATE_SHIFTING);
-                    end
-                end
                 STATE_SHIFTING: begin
                     if (last_shift_pulse) begin
                         set_next_state(STATE_RX_FULL);
@@ -148,8 +122,8 @@ module shift_reg
                     end
                 end
                 default: begin // STATE_IDLE
-                    if (load_i) begin
-                        set_next_state(STATE_TX_FULL);
+                    if (start_i) begin
+                        set_next_state(STATE_SHIFTING);
                     end
                 end
             endcase
@@ -183,7 +157,7 @@ module shift_reg
         else if (en_i) begin
 
             case (state)
-                STATE_TX_FULL, STATE_SHIFTING: begin
+                STATE_SHIFTING: begin
                     if (shift_in_i && !shift_end) begin
                         shift_ptr <= (order_i) ? shift_ptr + 1 : shift_ptr - 1;
                     end                    
@@ -194,22 +168,6 @@ module shift_reg
             endcase
         end
     end
-
-    // Assign output bits from TX shift reg
-    always @(posedge clk_i) begin
-        if (rst_i) begin
-            tx_o    <= 0;
-        end
-        else if (en_i) begin
-            // clock the output to ensure that writing to the shift register
-            // doesn't change the outputted value
-            if (shift_out_i) begin
-                tx_o <= shift_r[shift_ptr];
-            end
-        end
-    end
-
-    
 
 endmodule
 `default_nettype wire
