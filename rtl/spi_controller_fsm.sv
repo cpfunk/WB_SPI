@@ -92,8 +92,8 @@ module spi_controller_fsm
     // assert load_shift_reg when there are unsent frames
     // in the fifo and the shift reg tx is empty
     wire unsent_frames = !tx_fifo_empty;
-    wire load_shift_reg_en  = csr_data_i.ctrl.enable;
-    wire load_shift_reg = unsent_frames && shift_empty && load_shift_reg_en;
+    wire transmit_enabled  = csr_data_i.ctrl.enable;
+    wire load_shift_reg = unsent_frames && shift_empty && transmit_enabled;
 
     /*//////////////////////////////////////////////////////
     rx fifo loading/shift register unloading control signal
@@ -101,7 +101,7 @@ module spi_controller_fsm
 
     // assert read_shift_reg when the shift register's
     // recieve is full and the rx fifo is not full 
-    wire read_shift_reg = shift_reg_rx_full && !rx_fifo_full;
+    wire read_shift_reg = shift_reg_rx_full && !rx_fifo_full && transmit_enabled;
 
     /*//////////////////////////////////
     signals for clock polarity and phase
@@ -126,7 +126,7 @@ module spi_controller_fsm
     // clock gating signal
     wire clk_en = csr_data_i.gclk.en;
 
-    wire busy  = (shift_reg_busy || !tx_fifo_empty) && load_shift_reg_en;
+    wire busy  = (shift_reg_busy || !tx_fifo_empty) && transmit_enabled;
 
     /*///////////////////////////
     signals for spi state machine
@@ -341,7 +341,7 @@ module spi_controller_fsm
                     sclk_o      <= cpol;
                     // when shift register unloading is disabled, then don't allow cs to go low
                     // otherwise cs should go low whenever the shift register is not empty
-                    cs_auto     <= (load_shift_reg_en) ? tx_fifo_empty : '1;
+                    cs_auto     <= (transmit_enabled) ? tx_fifo_empty : '1;
                 end
             endcase
     endtask

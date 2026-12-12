@@ -1,5 +1,5 @@
 $date
-	Thu Dec 10 20:08:46 2026
+	Fri Dec 11 23:09:15 2026
 $end
 $version
 	QuestaSim Version 2026.2
@@ -688,7 +688,7 @@ $var wire 1 }# tx_fifo_data_out [1] $end
 $var wire 1 ~# tx_fifo_data_out [0] $end
 $var reg 1 !$ eot $end
 $var wire 1 "$ unsent_frames $end
-$var wire 1 #$ load_shift_reg_en $end
+$var wire 1 #$ transmit_enabled $end
 $var wire 1 $$ load_shift_reg $end
 $var wire 1 %$ read_shift_reg $end
 $var reg 1 &$ sclk_old $end

@@ -1,7 +1,7 @@
 # ** Note: (vsim-220) '/usr/local/mentor/questasim/linux_x86_64/../questa.ini' is used as the ini file.
 # ** Warning: (vsim-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
 # vsim -voptargs="+acc" -do "set WildcardFilter [lsearch -all -inline -not -exact $WildcardFilter Memory]; log -r /*; run -all; quit -f" -do "run -all; quit" -c -lib work -l run.log testrunner 
-# Start time: 20:08:45 on Dec 10,2026
+# Start time: 23:09:14 on Dec 11,2026
 # ** Note: (vsim-3812) Design is being optimized...
 # ** Warning: (vopt-10587) Some optimizations are turned off because the +acc switch is in effect. This will cause your simulation to run slowly. Please use -access/-debug to maintain needed visibility. The +acc switch would be deprecated in a future release.
 # ** Warning: (vopt-223) The environment variable MGC_HOME will be deprecated in future releases. Please use QSIM_HOME instead.
@@ -77,5 +77,5 @@
 # INFO:  [2136511.00 ns][testrunner]: PASSED (1 of 1 suites passing) [SVUnit Unreleased]
 # ** Note: $finish    : .testrunner.sv(38)
 #    Time: 2136511 ns  Iteration: 2  Instance: /testrunner
-# vsim: End time: 20:08:46 on Dec 10,2026, Elapsed time: 0:00:01
+# vsim: End time: 23:09:16 on Dec 11,2026, Elapsed time: 0:00:02
 # Errors: 0, Warnings: 5
